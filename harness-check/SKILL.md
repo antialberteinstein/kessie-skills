@@ -1,36 +1,36 @@
 ---
 name: harness-check
-description: Kiểm tra cấu hình Claude Code (user và project hiện tại), báo lỗi, chồng chéo và đề xuất cách sửa
+description: Audit Claude Code configuration (user and current project), report errors and overlaps, and propose fixes
 disable-model-invocation: true
 ---
 
 # /harness-check
 
-Kiểm tra cấu hình harness rồi báo cáo. Mặc định **chỉ đọc**: không sửa gì nếu người
-dùng chưa đồng ý từng mục.
+Audit the harness configuration and report. **Read-only** by default: change nothing
+until the user agrees to each item.
 
-Yêu cầu thêm (có thể trống): $ARGUMENTS. Ví dụ: `offline`, `sửa luôn`.
+Extra request (may be empty): $ARGUMENTS. Examples: `offline`, `fix`.
 
-## 1. Chạy script
+## 1. Run the script
 ```bash
-bash "${CLAUDE_SKILL_DIR}/scripts/harness-check.sh"            # có gọi mạng
-bash "${CLAUDE_SKILL_DIR}/scripts/harness-check.sh" --offline  # nếu người dùng yêu cầu offline
+bash "${CLAUDE_SKILL_DIR}/scripts/harness-check.sh"            # calls the network
+bash "${CLAUDE_SKILL_DIR}/scripts/harness-check.sh" --offline  # if the user asks for offline
 ```
-Chạy từ thư mục hiện tại để script kiểm tra cả project. Kết quả của script là sự thật
-duy nhất; không tự suy thêm lỗi mà script không báo.
+Run it from the current directory so the script checks the project too. The script's output
+is the only source of truth; don't infer extra problems the script didn't report.
 
-## 2. Báo cáo
-- Gom theo mức: **FAIL** trước, rồi **WARN**. Bỏ các dòng OK, chỉ nói tổng số.
-- Mỗi mục: lỗi là gì, vì sao đáng lo (một câu), cách sửa cụ thể (lệnh hoặc đoạn JSON).
-- Với lỗi `secret`: tuyệt đối không đọc hay in giá trị. Chỉ nêu tên biến và khuyên
-  chuyển sang biến môi trường của shell hoặc trình quản lý mật khẩu.
-- Nếu không có FAIL hay WARN: nói một câu là cấu hình ổn, kèm số liệu context.
+## 2. Report
+- Group by level: **FAIL** first, then **WARN**. Drop the OK lines; just give the total.
+- For each item: what the problem is, why it matters (one sentence), a concrete fix (command or JSON snippet).
+- For `secret` findings: never read or print the value. Only name the variable and advise
+  moving it to a shell environment variable or a password manager.
+- If there is no FAIL or WARN: say in one sentence that the config is fine, with the context figures.
 
-## 3. Sửa (chỉ khi người dùng đồng ý)
-Hỏi người dùng muốn sửa những mục nào. Với mỗi mục được đồng ý:
-- Sửa JSON bằng `jq`, giữ nguyên key khác; sao lưu file trước: `cp f f.bak-$(date +%s)`.
-- Không xoá file. Thứ cần bỏ thì chuyển vào `~/claude-leftovers/` và báo đã chuyển gì.
-- Gỡ plugin bằng `claude plugin uninstall`, không xoá cache bằng tay.
-- Không sửa `CLAUDE.md` ngoài đúng dòng liên quan tới lỗi.
+## 3. Fix (only when the user agrees)
+Ask the user which items they want fixed. For each agreed item:
+- Edit JSON with `jq`, keeping other keys intact; back up the file first: `cp f f.bak-$(date +%s)`.
+- Never delete files. Move anything to be dropped into `~/claude-leftovers/` and report what was moved.
+- Uninstall plugins with `claude plugin uninstall`; never delete the cache by hand.
+- Don't edit `CLAUDE.md` beyond the exact lines related to the problem.
 
-Sửa xong, chạy lại script và báo kết quả mới.
+When done, re-run the script and report the new result.

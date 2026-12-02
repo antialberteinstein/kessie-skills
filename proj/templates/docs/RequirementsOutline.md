@@ -1,39 +1,39 @@
 # {{PROJECT_NAME}} — Requirements Outline
 
-> Trạng thái: Nháp | Đã duyệt YYYY-MM-DD. Nguồn sự thật về hành vi sản phẩm; agent đề xuất, người dùng duyệt. Khi tài liệu khác (prompt, module breakdown, issue) mâu thuẫn, file này thắng. Cập nhật lần cuối: {{DATE}}.
+> Status: Draft | Approved YYYY-MM-DD. Source of truth for product behavior; the agent proposes, the user approves. When another document (prompt, module breakdown, issue) conflicts, this file wins. Last updated: {{DATE}}.
 
-## 1. Mục tiêu và phạm vi
-- Người dùng: TODO. Vấn đề: TODO. Nền tảng: TODO. Loại dự án: TODO.
-- Trong phạm vi v1: TODO (3–6 module).
-- Ngoài phạm vi v1: TODO.
+## 1. Goals and scope
+- Users: TODO. Problem: TODO. Platforms: TODO. Project type: TODO.
+- In scope for v1: TODO (3–6 modules).
+- Out of scope for v1: TODO.
 
-## 2. Điều hướng và giao diện (bỏ nếu không có UI; với CLI: danh sách lệnh và cờ; với API/thư viện: xem hợp đồng API)
-- Cấu trúc điều hướng chính: TODO (ví dụ thanh dưới: A · B · (+) · C · Cài đặt).
-- Nguyên tắc: mobile-first, không tràn ngang, sáng/tối, ngôn ngữ: TODO.
+## 2. Navigation and UI (drop if there is no UI; for a CLI: list of commands and flags; for an API/library: see the API contract)
+- Main navigation structure: TODO (e.g. bottom bar: A · B · (+) · C · Settings).
+- Principles: mobile-first, no horizontal overflow, light/dark, language: TODO.
 
 ## 3. Module: TODO
-### 3.1. Danh sách và tra cứu
-### 3.2. Thêm/sửa/xóa
-### 3.3. Dữ liệu hợp lệ (đơn vị tiền, ngày, giới hạn)
-### 3.4. Thống kê / tổng hợp
-<!-- Chi tiết luồng và tiêu chí nghiệm thu: docs/modules/<Module>.md -->
+### 3.1. Listing and lookup
+### 3.2. Add/edit/delete
+### 3.3. Valid data (currency unit, dates, limits)
+### 3.4. Statistics / aggregates
+<!-- Detailed flows and acceptance criteria: docs/modules/<Module>.md -->
 
-## 4. Tài khoản, cài đặt, thông báo
-- Đăng nhập: TODO. Giữ phiên: TODO. Cài đặt: TODO. Nhắc nhở: TODO.
+## 4. Account, settings, notifications
+- Sign-in: TODO. Session persistence: TODO. Settings: TODO. Reminders: TODO.
 
-## 5. Dữ liệu và quyền
-- Mỗi bản ghi thuộc một người dùng; backend từ chối truy cập chéo.
-- Xóa mềm hay cứng: TODO. Dữ liệu mẫu cho tài khoản mới: TODO (có/không).
+## 5. Data and permissions
+- Each record belongs to one user; the backend denies cross-account access.
+- Soft or hard delete: TODO. Sample data for new accounts: TODO (yes/no).
 
-## 6. Chất lượng và nghiệm thu
-- Unit/integration cho nghiệp vụ; E2E cho luồng chính; kiểm tra trên thiết bị/môi trường thật trước phát hành.
-- Nghiệm thu từng module theo bảng AC trong docs/modules/.
+## 6. Quality and acceptance
+- Unit/integration for business logic; E2E for the main flows; checks on a real device/environment before release.
+- Each module is accepted against the AC table in docs/modules/.
 
-## 7. Giới hạn hiện tại
-- TODO (offline, realtime, đa tiền tệ…). Các mục ở đây là ứng viên cho roadmap.
+## 7. Current limitations
+- TODO (offline, realtime, multi-currency…). Items here are roadmap candidates.
 
-## Lịch sử quyết định
+## Decision history
 
-| Ngày | Quyết định | Lý do | Ảnh hưởng (AC, dữ liệu cũ) |
+| Date | Decision | Reason | Impact (AC, existing data) |
 |---|---|---|---|
-| {{DATE}} | Khởi tạo đặc tả | — | — |
+| {{DATE}} | Spec created | — | — |

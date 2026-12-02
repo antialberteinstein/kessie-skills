@@ -1,8 +1,8 @@
 # Changelog
 
-Mọi thay đổi đáng chú ý của {{PROJECT_NAME}} được ghi tại đây. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
+All notable changes to {{PROJECT_NAME}} are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-<!-- Nhóm dùng trong mỗi phiên bản: ### Thêm · ### Thay đổi · ### Sửa · ### Gỡ bỏ · ### Bảo mật · ### Bảo trì · ### Ghi chú nâng cấp (migration, cần build lại, cấu hình mới) -->
+<!-- Groups used in each version: ### Added · ### Changed · ### Fixed · ### Removed · ### Security · ### Maintenance · ### Upgrade notes (migrations, rebuild needed, new config) -->
 
 ## [Unreleased]
 

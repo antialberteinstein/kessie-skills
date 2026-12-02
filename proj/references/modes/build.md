@@ -1,49 +1,49 @@
 # build — Issue → code → PR
 
-Tham số (phần sau tên chế độ):
-- Số issue (`12`, `#12`) → `gh issue view <số> --comments`.
-- Mô tả → đề xuất tạo issue trước, theo đúng quy trình `references/modes/lead.md` §2a (mẫu `references/issue-templates.md`), để giữ một backlog duy nhất. Người dùng duyệt nội dung rồi mới `gh issue create`. Việc rất nhỏ (sửa chữ, cấu hình) mà người dùng không muốn tạo issue thì làm luôn, PR không có `Closes`.
-- Trống → hỏi việc cần làm.
+Arguments (after the mode name):
+- Issue number (`12`, `#12`) → `gh issue view <number> --comments`.
+- A description → propose creating an issue first, following exactly the process in `references/modes/lead.md` §2a (template `references/issue-templates.md`), to keep a single backlog. The user approves the content before `gh issue create`. For very small work (typo fix, config) where the user doesn't want an issue, just do it; the PR has no `Closes`.
+- Empty → ask what needs doing.
 
-Đọc loại dự án và lệnh kiểm tra trong CLAUDE.md của repo trước khi bắt đầu.
+Read the project type and check commands in the repo's CLAUDE.md before starting.
 
-## Đọc khi cần
+## Read when needed
 
-| Khi chạm vào | Đọc |
+| When touching | Read |
 |---|---|
-| Schema, migration, rules, API, function, cron, push, storage, deploy service | `references/backend.md` |
-| Mẫu phân quyền (chủ sở hữu, nhiều người dùng/tenant, Firebase, backend riêng) và danh sách test | `references/authz-patterns.md` |
-| Màn hình, component, điều hướng, form, i18n, theme, E2E | `references/frontend.md` |
-| Thư viện, CLI hoặc dự án không có UI hay dữ liệu người dùng | §"Loại dự án khác" bên dưới |
-| Viết PR body | `references/pr-body-template.md` |
+| Schema, migrations, rules, API, functions, cron, push, storage, service deploys | `references/backend.md` |
+| Authorization patterns (owner, multi-user/tenant, Firebase, custom backend) and test list | `references/authz-patterns.md` |
+| Screens, components, navigation, forms, i18n, theme, E2E | `references/frontend.md` |
+| A library, CLI, or project with no UI or user data | §"Other project types" below |
+| Writing the PR body | `references/pr-body-template.md` |
 
-## Quy trình
+## Process
 
-0. **Hiểu việc:** xác định AC (từ `docs/modules/*.md`, hoặc viết 2–5 tiêu chí rồi xác nhận với người dùng). Bug thì **tái hiện trước khi sửa** (test thất bại, E2E với mock, môi trường cô lập). Đụng ADR thì dừng lại, hỏi người dùng. Việc lớn hoặc đụng nhiều file thì vào **Plan mode** trình kế hoạch trước.
-1. **Nhánh:** `git switch main && git pull && git switch -c fix/N-slug` (hoặc `feat/N-…`, `docs/…`, `ci/…`, `chore/…`).
-2. **Làm:** chỉ sửa file liên quan. Logic mới thì viết test trước. Dữ liệu mới thì migration + test phân quyền trên môi trường cô lập. UI mới thì E2E. Dependency mới thì hỏi trước. Sửa lỗi hạ tầng thì giới hạn đúng phạm vi.
-3. **Cổng kiểm tra** (lệnh trong CLAUDE.md): typecheck · lint · format check · test (coverage nếu đụng file lõi) · e2e (nếu đổi UI) · test DB (nếu đổi dữ liệu) · build. Ghi số test đã qua; bước nào bỏ qua thì nêu lý do.
-4. **CHANGELOG:** thay đổi người dùng hoặc người dùng thư viện nhìn thấy được thì thêm vào `[Unreleased]`, kèm link PR và issue.
-5. **Commit:** `fix(scope): …`, tiêu đề ≤ 72 ký tự. Sửa theo review là commit mới. Tuân theo quy định attribution của người dùng.
-6. **PR (chỉ khi người dùng đồng ý):** `git push -u origin HEAD && gh pr create --base main --body-file …`.
-   - `Closes #N`: đã xác minh trong môi trường mà lỗi xảy ra.
-   - `Refs #N`: còn phần chưa xác minh; nêu cụ thể.
-7. **Sau khi mở PR:** `gh pr checks --watch`. CI đỏ thì `gh run view --log-failed`. Không force-push khi đã có review. Merge do người dùng làm.
+0. **Understand the work:** identify the AC (from `docs/modules/*.md`, or write 2–5 criteria and confirm them with the user). For a bug, **reproduce it before fixing** (failing test, E2E with mocks, isolated environment). If it touches an ADR, stop and ask the user. For large or multi-file work, enter **Plan mode** and present the plan first.
+1. **Branch:** `git switch main && git pull && git switch -c fix/N-slug` (or `feat/N-…`, `docs/…`, `ci/…`, `chore/…`).
+2. **Do the work:** change only the relevant files. New logic gets tests first. New data gets a migration + authorization tests in an isolated environment. New UI gets E2E. Ask before adding a dependency. When fixing an infrastructure bug, limit it to exactly the affected scope.
+3. **Quality gates** (commands in CLAUDE.md): typecheck · lint · format check · test (coverage if core files are touched) · e2e (if the UI changed) · DB tests (if data changed) · build. Record the number of passing tests; for any skipped step, state why.
+4. **CHANGELOG:** changes visible to users or library users go into `[Unreleased]`, with links to the PR and issue.
+5. **Commit:** `fix(scope): …`, subject ≤ 72 characters. Review fixes are new commits. Follow the user's attribution rules.
+6. **PR (only when the user agrees):** `git push -u origin HEAD && gh pr create --base main --body-file …`.
+   - `Closes #N`: verified in the environment where the bug happens.
+   - `Refs #N`: something is still unverified; say exactly what.
+7. **After opening the PR:** `gh pr checks --watch`. If CI is red, `gh run view --log-failed`. Don't force-push once there is a review. The user does the merge.
 
-## Loại dự án khác
+## Other project types
 
-- **Thư viện/SDK:** mọi thay đổi API công khai phải có test và tài liệu (docstring, README, ví dụ). Thay đổi phá vỡ tương thích thì đánh dấu `feat!:`/`BREAKING CHANGE`, ghi vào CHANGELOG mục "Thay đổi", và cần người dùng đồng ý. Giữ ma trận phiên bản runtime được hỗ trợ trong CI.
-- **CLI:** cờ và lệnh con ổn định; `--help` cập nhật; mã thoát (0 thành công, khác 0 lỗi); stdout dành cho dữ liệu, stderr cho thông báo; test dạng golden (so khớp output); không prompt khi không có TTY.
-- **API/service:** cập nhật hợp đồng (OpenAPI/schema) cùng PR; test API cho 401, 403/404, 422; migration tương thích ngược với bản đang chạy (expand → migrate → contract).
-- **Site tĩnh:** kiểm tra link hỏng, a11y, kích thước trang và ảnh; xem preview deploy trước khi merge.
-- **Data/automation:** đầu vào và đầu ra có schema; chạy lại cho cùng kết quả (idempotent); không commit dữ liệu thật hay secret; có dry-run.
+- **Library/SDK:** every public API change needs tests and docs (docstrings, README, examples). Breaking changes are marked `feat!:`/`BREAKING CHANGE`, recorded in the CHANGELOG under "Changed", and need the user's agreement. Keep the supported runtime version matrix in CI.
+- **CLI:** stable flags and subcommands; `--help` kept current; exit codes (0 success, non-zero error); stdout for data, stderr for messages; golden tests (output matching); no prompts without a TTY.
+- **API/service:** update the contract (OpenAPI/schema) in the same PR; API tests for 401, 403/404, 422; migrations backward-compatible with the running version (expand → migrate → contract).
+- **Static site:** check broken links, a11y, page and image size; review the preview deploy before merging.
+- **Data/automation:** inputs and outputs have schemas; re-running gives the same result (idempotent); never commit real data or secrets; provide a dry run.
 
-## Trước khi báo "xong"
+## Before reporting "done"
 
-- [ ] AC có bằng chứng, hoặc ghi rõ phần chưa xác minh.
-- [ ] Cổng kiểm tra đạt; diff, log, ảnh không chứa secret hay dữ liệu cá nhân.
-- [ ] Cập nhật CHANGELOG; cập nhật CLAUDE.md nếu có lệnh mới hoặc cạm bẫy mới; cập nhật README nếu có bước triển khai mới.
-- [ ] Thêm mục vào `prompts/LOG.md` cho yêu cầu này (cùng PR).
-- [ ] Commit, mô tả PR, bình luận PR, issue không có `Co-Authored-By` hay "Generated with Claude Code".
+- [ ] AC have evidence, or what is unverified is stated clearly.
+- [ ] Quality gates pass; diffs, logs and screenshots contain no secrets or personal data.
+- [ ] CHANGELOG updated; CLAUDE.md updated if there are new commands or pitfalls; README updated if there are new deployment steps.
+- [ ] An entry for this request added to `prompts/LOG.md` (same PR).
+- [ ] Commits, PR description, PR comments and issues contain no `Co-Authored-By` or "Generated with Claude Code".
 
-Dùng kèm: `karpathy-guidelines`; skill chính chủ của stack nếu đã cài.
+Use alongside: `karpathy-guidelines`; the stack's official skill if installed.

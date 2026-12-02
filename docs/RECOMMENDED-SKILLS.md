@@ -1,58 +1,58 @@
-# Skill nên dùng cùng plugin kessie-skills
+# Skills to use with the kessie-skills plugin
 
-Số liệu lấy từ GitHub API ngày **2026-11-03**. Tên skill đã đối chiếu với `SKILL.md` thật của từng repo. Kiểm tra lại trước khi cài.
+Figures taken from the GitHub API on **2026-11-03**. Skill names were checked against each repo's actual `SKILL.md`. Re-check before installing.
 
-## Bộ tối thiểu (khuyến nghị)
+## Minimal set (recommended)
 
-| Thành phần | Vai trò | Ghi chú |
+| Component | Role | Notes |
 |---|---|---|
-| Plugin `kessie-skills` (một lệnh `/kessie-skills:proj`, nhiều chế độ) | Quy trình cá nhân: khởi động · làm issue/PR · kiểm chứng và phát hành · quản lý và bảo trì | Agent tự gọi khi yêu cầu khớp một chế độ; chỉ mô tả skill nằm trong ngữ cảnh khi chưa dùng |
-| [`karpathy-guidelines`](https://github.com/multica-ai/andrej-karpathy-skills) (229k★) | Nguyên tắc hành vi: nghĩ trước khi code, đơn giản trước, sửa đúng chỗ, định nghĩa "xong" | 1 skill, không có hook, không phụ thuộc stack. **Luôn bật** |
-| Plan mode có sẵn của Claude Code (Shift+Tab hai lần) | Lập kế hoạch chỉ đọc rồi chờ duyệt | Không cần cài gì |
-| Skill chính chủ của stack đã chọn (phụ lục) | Kiến thức về framework và dịch vụ | Chỉ thêm sau khi đã có ADR chọn stack |
+| The `kessie-skills` plugin (one command `/kessie-skills:proj`, many modes) | Personal workflow: kickoff · issue/PR work · verification and release · management and maintenance | The agent invokes it when a request matches a mode; only the skill description sits in context until it's used |
+| [`karpathy-guidelines`](https://github.com/multica-ai/andrej-karpathy-skills) (229k★) | Behavioral principles: think before coding, simplicity first, surgical changes, define "done" | 1 skill, no hooks, stack-independent. **Always on** |
+| Claude Code's built-in Plan mode (Shift+Tab twice) | Read-only planning, then wait for approval | Nothing to install |
+| The official skill for the chosen stack (appendix) | Framework and service knowledge | Add only after there is an ADR choosing the stack |
 
-`/kessie-skills:proj kickoff` ghi bộ tối thiểu (hiện là `karpathy-guidelines`) vào mục "Skill bổ trợ" của CLAUDE.md dự án, kèm lệnh cài `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills`. Mỗi skill trong bảng có cột "Khi nào gọi"; agent tự gọi skill khi tình huống khớp, không chờ người dùng gõ lệnh. Đầu mỗi phiên, skill nào chưa cài thì agent gợi ý lệnh cài, không tự cài. Skill chính chủ của stack (phụ lục) chỉ được thêm vào bảng sau ADR, khi người dùng đồng ý.
+`/kessie-skills:proj kickoff` writes the minimal set (currently `karpathy-guidelines`) into the "Companion skills" section of the project's CLAUDE.md, with the install command `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills`. Each skill in the table has a "When to invoke" column; the agent invokes a skill itself when the situation matches, without waiting for the user to type a command. At the start of each session, for any skill not installed, the agent suggests the install command and doesn't install it itself. The stack's official skill (appendix) is added to the table only after the ADR, when the user agrees.
 
-Skill tự kích hoạt chỉ gồm `proj`, karpathy và skill của stack, nên Claude ít chọn nhầm. Không nên bật song song với ECC: cả hai đều có skill quy trình tự kích hoạt và sẽ tranh nhau.
+The only self-activating skills are `proj`, karpathy and the stack's skill, so Claude rarely picks the wrong one. Don't enable it alongside ECC: both have self-activating workflow skills and they will compete.
 
-## Tùy chọn (chỉ thêm khi thực sự thiếu)
+## Optional (add only when something is genuinely missing)
 
-| Repo | ★ | Khi nào thêm | Chỉ lấy |
+| Repo | ★ | When to add | Take only |
 |---|---:|---|---|
-| [obra/superpowers](https://github.com/obra/superpowers) | 312k | Muốn kỷ luật TDD và debug chặt hơn | `test-driven-development`, `systematic-debugging`, `verification-before-completion` |
-| [mattpocock/skills](https://github.com/mattpocock/skills) | 311k | Hay làm việc lớn qua nhiều phiên, cần tách ticket | `grill-me`, `to-tickets`, `triage`, `wayfinder` |
-| [getsentry/skills](https://github.com/getsentry/skills) | 1.1k | Muốn review bảo mật PR và GitHub Actions kỹ hơn | `security-review`, `gha-security-review`, `agents-md` |
-| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 46k | Review PR nhiều agent | plugin `code-review`, `pr-review-toolkit` |
-| [anthropics/skills](https://github.com/anthropics/skills) | 187k | Tạo hoặc tinh chỉnh skill riêng | `skill-creator` |
+| [obra/superpowers](https://github.com/obra/superpowers) | 312k | You want stricter TDD and debugging discipline | `test-driven-development`, `systematic-debugging`, `verification-before-completion` |
+| [mattpocock/skills](https://github.com/mattpocock/skills) | 311k | You often do large work over many sessions and need to split tickets | `grill-me`, `to-tickets`, `triage`, `wayfinder` |
+| [getsentry/skills](https://github.com/getsentry/skills) | 1.1k | You want more thorough security review of PRs and GitHub Actions | `security-review`, `gha-security-review`, `agents-md` |
+| [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 46k | Multi-agent PR review | plugins `code-review`, `pr-review-toolkit` |
+| [anthropics/skills](https://github.com/anthropics/skills) | 187k | Creating or fine-tuning your own skills | `skill-creator` |
 
-Chọn lẻ từng skill (`npx skills add <repo> --skill <tên>`), không cài nguyên bộ. Không dùng nhiều framework quy trình cùng lúc.
+Pick individual skills (`npx skills add <repo> --skill <name>`); don't install whole sets. Don't use several workflow frameworks at once.
 
-## Không khuyến nghị
+## Not recommended
 
-| | Lý do |
+| | Reason |
 |---|---|
-| **everything-claude-code (ECC)** làm mặc định | Khoảng 230 skill đang bật cùng hook và rule toàn cục. Nó phủ khoảng một nửa phần kỹ thuật của `kessie-skills`, nhưng rải trên nhiều skill và command trùng nhau (xem bảng dưới), thiên về web và team (Docker, Linear, BullMQ). Rule toàn cục `~/.claude/rules/node.md` và `everything-claude-code-guardrails.md` (CommonJS, camelCase) áp lên mọi dự án. Hook GateGuard (`scripts/hooks/gateguard-fact-force.js`) chặn mỗi lần ghi file mới để đòi trình bày thông tin. Nếu cần một phần nào đó, tắt plugin toàn cục rồi chép riêng skill cần dùng |
-| **`everything-claude-code:plan`** | Lệnh chung chung "nhắc lại yêu cầu → rủi ro → các giai đoạn → chờ xác nhận". Plan mode có sẵn đã làm đúng việc này. `/kessie-skills:proj build` đã yêu cầu dùng Plan mode cho việc lớn |
-| **ponytail** ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), 183k★) | Trùng mục tiêu với karpathy (chống viết code thừa). Nặng hơn: 6 skill, 6 lệnh; bản trong cache (cho Hermes Agent) còn có hook chạy trước mỗi lần gọi model. Đã chọn karpathy. Trên máy ponytail đang ở trạng thái cài nhưng chưa bật |
-| Danh sách tổng hợp (ComposioHQ, VoltAgent, alirezarezvani 380+ skill…) | Chỉ dùng để khám phá; chất lượng không đồng đều, quá rộng để cài |
+| **everything-claude-code (ECC)** as the default | About 230 skills active along with global hooks and rules. It covers roughly half of `kessie-skills`' technical ground, but spread across many overlapping skills and commands (see the table below), leaning toward web and teams (Docker, Linear, BullMQ). The global rules `~/.claude/rules/node.md` and `everything-claude-code-guardrails.md` (CommonJS, camelCase) apply to every project. The GateGuard hook (`scripts/hooks/gateguard-fact-force.js`) blocks every new file write to demand an explanation. If you need part of it, disable the global plugin and copy just the skills you need |
+| **`everything-claude-code:plan`** | A generic "restate the request → risks → phases → wait for confirmation" command. The built-in Plan mode already does exactly this. `/kessie-skills:proj build` already requires Plan mode for large work |
+| **ponytail** ([DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), 183k★) | Same goal as karpathy (preventing unnecessary code). Heavier: 6 skills, 6 commands; the cached copy (for Hermes Agent) also has a hook that runs before every model call. karpathy was chosen. On this machine ponytail is installed but not enabled |
+| Aggregated lists (ComposioHQ, VoltAgent, alirezarezvani 380+ skills…) | Use them only for discovery; uneven quality, too broad to install |
 
-### ECC so với kessie-skills
+### ECC compared with kessie-skills
 
-| Chế độ của proj | Skill ECC tương ứng | ECC thiếu gì |
+| proj mode | Corresponding ECC skills | What ECC lacks |
 |---|---|---|
-| `/kessie-skills:proj kickoff` | `prp-prd`, `product-capability`, `blueprint`, `architecture-decision-records`, `codebase-onboarding` | Cổng giai đoạn; bộ AC bắt buộc (truy cập chéo, reload, lỗi mạng, native); ADR "Bị loại"; scaffold và template; 10 bài học |
-| `/kessie-skills:proj build` | `prp-plan`, `prp-implement`, `prp-pr`, `feature-dev`, `tdd-workflow`, `git-workflow`, `database-migrations`, `e2e-testing` | Quy tắc Closes/Refs; PR 3 phần; test phân quyền cho 3 nền tảng (mẫu SQL đã chạy thử) |
-| `/kessie-skills:proj ship` | `verification-loop`, `security-review`, `deployment-patterns`, `github-ops` | Bảng "lớp nào chứng minh gì"; checklist thiết bị; script kiểm tra trước release; quy tắc tag và pre-release 0.x |
-| `/kessie-skills:proj status` | `github-ops`, `project-flow-ops` (GitHub + Linear) | Script snapshot đa stack; quy tắc một backlog; triage Dependabot cho gói do framework ghim |
+| `/kessie-skills:proj kickoff` | `prp-prd`, `product-capability`, `blueprint`, `architecture-decision-records`, `codebase-onboarding` | Phase gates; the required AC set (cross-access, reload, network errors, native); "Rejected" ADRs; scaffold and templates; the 10 lessons |
+| `/kessie-skills:proj build` | `prp-plan`, `prp-implement`, `prp-pr`, `feature-dev`, `tdd-workflow`, `git-workflow`, `database-migrations`, `e2e-testing` | The Closes/Refs rule; the 3-part PR; authorization tests for 3 platforms (SQL patterns that have been test-run) |
+| `/kessie-skills:proj ship` | `verification-loop`, `security-review`, `deployment-patterns`, `github-ops` | The "which layer proves what" table; device checklist; pre-release check script; tag and 0.x pre-release rules |
+| `/kessie-skills:proj status` | `github-ops`, `project-flow-ops` (GitHub + Linear) | Multi-stack snapshot script; the single-backlog rule; Dependabot triage for framework-pinned packages |
 
-## Phụ lục: skill chính chủ theo stack
+## Appendix: official skills by stack
 
-| Stack | Repo | ★ | Skill |
+| Stack | Repo | ★ | Skills |
 |---|---|---:|---|
 | Expo / React Native | [expo/skills](https://github.com/expo/skills) | 4.0k | `expo-upgrade`, `expo-dev-client`, `eas-workflows`, `eas-update`, `eas-app-stores` |
 | React Native | [callstackincubator/agent-skills](https://github.com/callstackincubator/agent-skills) | 1.7k | `react-native-best-practices`, `upgrading-react-native` |
 | React / Next.js | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | 33.5k | `vercel-react-best-practices`, `vercel-react-native-skills` |
 | Supabase / Postgres | [supabase/agent-skills](https://github.com/supabase/agent-skills) | 3.0k | `supabase`, `supabase-postgres-best-practices` |
-| Stack khác | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) | 12.2k | `flutter-expert`, `nextjs-developer`, `fastapi-expert`, `swift-expert`… (persona cộng đồng, không phải chính chủ) |
+| Other stacks | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) | 12.2k | `flutter-expert`, `nextjs-developer`, `fastapi-expert`, `swift-expert`… (community personas, not official) |
 
-Nguồn: GitHub API (`repos`, `git/trees`, `contents/*/SKILL.md`, 2026-11-03); nội dung ECC 1.10.0, ponytail 4.8.4, karpathy-skills 1.0.0 trong `~/.claude/plugins/cache`; [Expo docs: Agent skills](https://docs.expo.dev/skills/); [supabase/agent-skills](https://github.com/supabase/agent-skills).
+Sources: GitHub API (`repos`, `git/trees`, `contents/*/SKILL.md`, 2026-11-03); ECC 1.10.0, ponytail 4.8.4, karpathy-skills 1.0.0 content in `~/.claude/plugins/cache`; [Expo docs: Agent skills](https://docs.expo.dev/skills/); [supabase/agent-skills](https://github.com/supabase/agent-skills).

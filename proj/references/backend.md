@@ -1,54 +1,54 @@
-# Dữ liệu, phân quyền, job nền
+# Data, authorization, background jobs
 
-Cách triển khai theo từng nền tảng nằm trong `references/authz-patterns.md` (Postgres/Supabase RLS, Firebase Rules, backend riêng).
+Per-platform implementation lives in `references/authz-patterns.md` (Postgres/Supabase RLS, Firebase Rules, custom backend).
 
-## Nguyên tắc bất biến
+## Invariant principles
 
-1. **Phân quyền ở tầng dữ liệu hoặc server, không bao giờ chỉ ở client.** Mọi bảng hoặc collection chứa dữ liệu người dùng có kiểm tra chủ sở hữu.
-2. **Chặn tham chiếu chéo tài khoản:** bản ghi A trỏ tới bản ghi B thì B phải cùng chủ sở hữu (FK ghép `(owner_id, ref_id)`, rule kiểm tra `get(ref).owner == uid`, hoặc truy vấn có điều kiện owner).
-3. **Migration chỉ thêm, không sửa:** file mới cho mỗi thay đổi, đánh số tăng dần. Không sửa file đã áp dụng ở bất kỳ môi trường nào.
-4. **Ràng buộc quan trọng đặt cả ở DB** (check, unique, trigger), không chỉ ở validation phía client.
-5. **Thời điểm tạo do server gán và không đổi khi sửa hoặc upsert.** Dùng làm khoá sắp xếp phụ ổn định. Dữ liệu cũ thiếu trường này phải đọc được.
-6. **Hàm đặc quyền tối thiểu:** function, RPC hay admin SDK chỉ cấp cho đúng vai trò cần. Cố định `search_path` hoặc dùng tên đầy đủ. Kiểm tra danh tính bên trong hàm.
-7. **Secret chỉ ở server** (service role, admin key, cron secret). Client chỉ có biến public.
-8. **Hợp đồng lỗi:** trả mã lỗi ổn định. Client chỉ hiển thị thông báo đã map theo mã. Không trả stack trace hay payload nội bộ. Không log dữ liệu cá nhân, tài chính hay token.
-9. **Không tạo dữ liệu mẫu trong tài khoản thật** nếu đặc tả không yêu cầu.
+1. **Authorization at the data layer or server, never only in the client.** Every table or collection holding user data checks the owner.
+2. **Block cross-account references:** if record A points to record B, B must have the same owner (composite FK `(owner_id, ref_id)`, a rule checking `get(ref).owner == uid`, or a query with an owner condition).
+3. **Migrations are append-only:** a new file for each change, numbered in increasing order. Never edit a file already applied in any environment.
+4. **Important constraints also live in the DB** (check, unique, trigger), not only in client-side validation.
+5. **Creation time is set by the server and doesn't change on update or upsert.** Use it as a stable secondary sort key. Old data lacking this field must still be readable.
+6. **Least-privilege functions:** functions, RPCs or the admin SDK are granted only to the role that needs them. Pin `search_path` or use fully qualified names. Check identity inside the function.
+7. **Secrets only on the server** (service role, admin key, cron secret). The client only has public variables.
+8. **Error contract:** return stable error codes. The client only shows messages mapped from codes. Never return stack traces or internal payloads. Never log personal or financial data or tokens.
+9. **Don't create sample data in real accounts** unless the spec requires it.
 
-## Quy trình một thay đổi dữ liệu
+## Process for a data change
 
-1. Đọc hợp đồng dữ liệu trong module breakdown. Thiếu thì bổ sung cùng `/kessie-skills:proj kickoff` › requirements.
-2. Viết migration hoặc rules mới theo mẫu của nền tảng.
-3. **Viết test phân quyền trước khi áp dụng** (danh sách ở `references/authz-patterns.md` §Test):
-   chủ sở hữu đọc và ghi được · tài khoản khác không đọc, sửa, xoá được · không tham chiếu chéo được · ẩn danh bị từ chối · ràng buộc chặn dữ liệu sai · timestamp không đổi khi sửa hoặc upsert · migration chạy lại an toàn nếu được thiết kế idempotent.
-4. Chạy trên **DB hoặc emulator cô lập** (container Postgres, Firebase emulator), **không bao giờ** trên môi trường thật.
-5. Nối suite test vào CI (danh sách suite phải rõ ràng) và README (lệnh chạy local).
-6. Cập nhật schema phía client (zod, pydantic…) và tầng I/O. Trường mới cho phép null để đọc được dữ liệu cũ.
-7. PR ghi rõ: migration nào cần áp dụng lên môi trường thật, theo cách nào. CHANGELOG có "Ghi chú nâng cấp".
+1. Read the data contract in the module breakdown. If it's missing, add it via `/kessie-skills:proj kickoff` › requirements.
+2. Write the new migration or rules following the platform's pattern.
+3. **Write the authorization tests before applying** (list in `references/authz-patterns.md` §Minimum authorization test list):
+   owner can read and write · other accounts can't read, update or delete · no cross-account references · anonymous is denied · constraints block invalid data · timestamps don't change on update or upsert · the migration re-runs safely if designed to be idempotent.
+4. Run on an **isolated DB or emulator** (Postgres container, Firebase emulator), **never** against the real environment.
+5. Hook the test suite into CI (the suite list must be explicit) and the README (local run command).
+6. Update the client-side schema (zod, pydantic…) and the I/O layer. New fields are nullable so old data stays readable.
+7. The PR states clearly which migration must be applied to the real environment, and how. The CHANGELOG has "Upgrade notes".
 
-## Áp dụng lên môi trường thật
+## Applying to the real environment
 
-- **Agent không tự chạy lệnh ghi lên production.** Agent chuẩn bị file và lệnh, người dùng xác nhận rồi mới chạy.
-- Chọn **một** cách áp dụng ngay từ đầu (CLI có bảng lịch sử migration, hoặc thủ công qua console). Nếu buộc phải chạy tay, ghi lại và lên kế hoạch baseline trước khi quay về CLI.
-- Trước khi áp dụng: chạy script chỉ đọc để xem hiện trạng. Sau khi áp dụng: xác minh bằng truy vấn dưới vai trò người dùng (trong transaction rồi rollback) và thử app thật. Ghi kết quả kèm ngày.
-- Cần bản gói migration cho môi trường mới tinh: một script có guard, từ chối chạy nếu DB đã có bảng.
+- **The agent never runs write commands against production itself.** The agent prepares the files and commands; the user confirms and then runs them.
+- Choose **one** way of applying from the start (a CLI with a migration history table, or manually through the console). If you must run something by hand, record it and plan a baseline before going back to the CLI.
+- Before applying: run a read-only script to see the current state. After applying: verify with queries under the user role (inside a transaction, then roll back) and try the real app. Record the result with the date.
+- If a migration bundle is needed for a brand-new environment: a guarded script that refuses to run if the DB already has tables.
 
-## Job nền, cron, push
+## Background jobs, cron, push
 
-- Endpoint của cron yêu cầu secret (header), chỉ nhận đúng method, không trả chi tiết lỗi.
-- Chống gửi trùng bằng lease hoặc khoá idempotency. Có giới hạn retry. Vô hiệu hoá token thiết bị đã hỏng.
-- **Fallback có chủ đích** khi dịch vụ tùy chọn chưa cấu hình (ví dụ không có push token thì dùng thông báo local). Ghi vào CLAUDE.md mục "Điểm dễ hỏng".
-- Không cam kết "đúng phút" hay "đúng một lần" nếu hạ tầng không bảo đảm. Ghi rõ giới hạn trong README.
+- Cron endpoints require a secret (header), accept only the right method, and return no error details.
+- Prevent duplicate sends with a lease or idempotency key. Cap retries. Invalidate broken device tokens.
+- **Intentional fallback** when an optional service isn't configured (e.g. no push token → use a local notification). Record it in CLAUDE.md under "Fragile spots".
+- Don't promise "on the minute" or "exactly once" if the infrastructure doesn't guarantee it. State the limits in the README.
 
-## Hiệu năng cơ bản
+## Basic performance
 
-Index cho cột lọc và sắp xếp theo owner (`(owner_id, date)`). Chỉ select cột cần dùng. Phân trang khi danh sách có thể lớn. Policy RLS gọi hàm danh tính một lần mỗi câu lệnh (ví dụ `(select auth.uid())`).
+Index the columns filtered and sorted by owner (`(owner_id, date)`). Select only the columns you use. Paginate when a list can grow large. RLS policies call the identity function once per statement (e.g. `(select auth.uid())`).
 
-Skill bên ngoài: `supabase`, `supabase-postgres-best-practices` (Supabase); `postgres-pro`, `api-designer`, `database-optimizer` (Jeffallan); plugin `database-design`, `backend-development`, `backend-api-security` (wshobson); `api-and-interface-design` (addyosmani).
+External skills: `supabase`, `supabase-postgres-best-practices` (Supabase); `postgres-pro`, `api-designer`, `database-optimizer` (Jeffallan); plugins `database-design`, `backend-development`, `backend-api-security` (wshobson); `api-and-interface-design` (addyosmani).
 
-## Service có deploy riêng (API, worker)
+## Separately deployed services (API, worker)
 
-- Môi trường tách biệt: local → staging → production; cấu hình qua biến môi trường, có `.env.example`.
-- Health check (`/healthz`) và readiness; log có cấu trúc, không chứa dữ liệu cá nhân; metrics tối thiểu (tỷ lệ lỗi, độ trễ).
-- Migration tương thích ngược với bản đang chạy: expand (thêm cột hoặc bảng) → deploy code → migrate dữ liệu → contract (bỏ cái cũ) ở bản sau.
-- Hợp đồng API (OpenAPI/schema) được cập nhật cùng PR; thay đổi phá vỡ tương thích thì tạo version mới hoặc có thời gian deprecation.
-- Rollback được: giữ image hoặc bản build trước; migration không xoá dữ liệu trong cùng lần deploy.
+- Separate environments: local → staging → production; configured through environment variables, with a `.env.example`.
+- Health check (`/healthz`) and readiness; structured logs without personal data; minimal metrics (error rate, latency).
+- Migrations backward-compatible with the running version: expand (add columns or tables) → deploy code → migrate data → contract (remove the old) in a later release.
+- The API contract (OpenAPI/schema) is updated in the same PR; breaking changes get a new version or a deprecation period.
+- Rollback-able: keep the previous image or build; migrations don't delete data in the same deploy.

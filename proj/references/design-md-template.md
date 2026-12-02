@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: <Tên dự án>-design
-description: <2–4 câu: cảm giác tổng thể, màu chủ đạo (#hex) dùng cho việc gì, kiểu chữ, hình khối (bo góc), mật độ.>
+name: <Project name>-design
+description: <2–4 sentences: overall feel, what the primary color (#hex) is used for, typography, shapes (corner radius), density.>
 
 colors:
   primary: "#2563eb"
@@ -80,28 +80,28 @@ components:
 ---
 
 ## Overview
-<Tinh thần thiết kế, đối tượng, điều làm nên nhận diện.>
+<Design spirit, audience, what makes it recognizable.>
 
 ## Colors
-<Vai trò từng nhóm màu: thương hiệu, bề mặt, chữ, ngữ nghĩa. Màu nào chỉ dùng cho CTA chính.>
+<Role of each color group: brand, surface, text, semantic. Which color is reserved for the primary CTA.>
 
 ## Typography
-<Thang chữ, khi nào dùng từng cỡ, font thay thế.>
+<Type scale, when to use each size, fallback fonts.>
 
 ## Layout
-<Lưới, khoảng cách, độ rộng tối đa, mật độ.>
+<Grid, spacing, max width, density.>
 
 ## Elevation & Depth
-<Bóng đổ hay viền; cách phân tầng.>
+<Shadows or borders; how layers are separated.>
 
 ## Components
-<Quy tắc cho nút, thẻ, input, điều hướng, danh sách, trạng thái trống/lỗi.>
+<Rules for buttons, cards, inputs, navigation, lists, empty/error states.>
 
 ## Responsive Behavior
-<Breakpoint, vùng chạm tối thiểu 44pt, cách thu gọn trên mobile.>
+<Breakpoints, minimum 44pt touch targets, how it collapses on mobile.>
 
 ## Dark Mode
-<Ánh xạ màu sang theme tối.>
+<Color mapping for the dark theme.>
 
 ## Do's and Don'ts
 - Do: …

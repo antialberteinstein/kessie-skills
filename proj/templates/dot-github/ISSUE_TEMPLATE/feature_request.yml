@@ -1,26 +1,26 @@
-name: Đề xuất tính năng
-description: Đề xuất khả năng mới hoặc cải thiện cho {{PROJECT_NAME}}.
+name: Feature request
+description: Propose a new capability or improvement for {{PROJECT_NAME}}.
 title: "[Feature] "
 body:
   - type: textarea
     id: goal
     attributes:
-      label: Mục tiêu người dùng
-      description: Ai cần gì, vì sao.
+      label: User goal
+      description: Who needs what, and why.
     validations:
       required: true
   - type: textarea
     id: behavior
     attributes:
-      label: Hành vi mong muốn
+      label: Desired behavior
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Tiêu chí nghiệm thu (nếu đã rõ)
-      placeholder: "| AC-01 | Tình huống | Kết quả |"
+      label: Acceptance criteria (if known)
+      placeholder: "| AC-01 | Scenario | Result |"
   - type: textarea
     id: scope
     attributes:
-      label: Ngoài phạm vi / giới hạn
+      label: Out of scope / limits

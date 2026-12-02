@@ -1,24 +1,24 @@
-# Quy trình làm việc — {{PROJECT_NAME}}
+# Workflow — {{PROJECT_NAME}}
 
-## Nhánh và commit
-- Nhánh mặc định `main` (được bảo vệ: cần PR + CI xanh).
-- Nhánh theo issue: `feat/<N>-slug`, `fix/<N>-slug`; khác: `docs/…`, `ci/…`, `chore/…`.
+## Branches and commits
+- Default branch `main` (protected: requires a PR + green CI).
+- Issue branches: `feat/<N>-slug`, `fix/<N>-slug`; others: `docs/…`, `ci/…`, `chore/…`.
 - Conventional commits: `feat(scope): …`, `fix(scope): …`, `docs: …`, `ci: …`, `chore(deps): …`, `test: …`.
 
 ## Issue → PR
-1. Mỗi việc có một issue (form Bug/Feature). Issue đủ nhỏ cho một PR.
-2. Tạo nhánh, làm, chạy kiểm tra local, cập nhật CHANGELOG `[Unreleased]` nếu người dùng thấy thay đổi.
-3. PR theo template. `Closes #N` chỉ khi đã xác minh; nếu còn phần cần môi trường thật → `Refs #N`.
-4. CI xanh → merge (merge commit) → xoá nhánh.
+1. Every task has an issue (Bug/Feature form). Each issue is small enough for one PR.
+2. Create a branch, do the work, run the checks locally, update CHANGELOG `[Unreleased]` if users will see the change.
+3. PR per the template. `Closes #N` only when verified; if part of it needs the real environment → `Refs #N`.
+4. CI green → merge (merge commit) → delete the branch.
 
 ## CI
-- Workflow `CI`: chạy khi push `main`, PR, chạy tay, và được workflow release gọi lại.
-- Gồm: TODO (typecheck, lint, format, unit+coverage, e2e, test DB cô lập, build).
-- CI dùng cấu hình giả, không cần secret thật. Audit dependency ở chế độ cảnh báo.
+- `CI` workflow: runs on push to `main`, PRs, manual runs, and is reused by the release workflow.
+- Includes: TODO (typecheck, lint, format, unit+coverage, e2e, isolated DB tests, build).
+- CI uses dummy config and needs no real secrets. Dependency audit runs in warning mode.
 
-## Phát hành
-1. PR phiên bản: cập nhật version (TODO nơi lưu), đổi `[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`, cập nhật link so sánh và badge.
-2. Sau merge: `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z` trên `main`.
-3. `gh release create vX.Y.Z --verify-tag [--prerelease] --notes-file notes.md` (ghi chú lấy từ CHANGELOG).
-4. Workflow release build artifact và đính kèm (TODO nếu có).
-- Không di chuyển/dùng lại tag. Phát hành sai → bản patch mới. Build number do TODO quản lý.
+## Releases
+1. Version PR: update the version (TODO where it lives), change `[Unreleased]` → `[X.Y.Z] - YYYY-MM-DD`, update compare links and the badge.
+2. After merging: `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z` on `main`.
+3. `gh release create vX.Y.Z --verify-tag [--prerelease] --notes-file notes.md` (notes taken from the CHANGELOG).
+4. The release workflow builds and attaches the artifact (TODO if any).
+- Never move/reuse a tag. A wrong release → a new patch release. The build number is managed by TODO.

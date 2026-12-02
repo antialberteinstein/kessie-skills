@@ -1,11 +1,11 @@
 # Spec inbox — {{PROJECT_NAME}}
 
-Ghi nhanh ý tưởng, thay đổi muốn có, điều chưa ưng — không cần cấu trúc. Khi muốn xử lý, gõ `/kessie-skills:proj spec inbox`: agent phân loại từng dòng (thay đổi spec / lỗi / để sau / cần bàn), đề xuất, và chỉ ghi vào spec khi bạn đồng ý.
+Jot down ideas, changes you want, things you are not happy with — no structure needed. When you want them handled, type `/kessie-skills:proj spec inbox`: the agent sorts each line (spec change / bug / later / needs discussion), proposes what to do, and writes to the spec only when you agree.
 
-## Chưa xử lý
+## Open
 
 - 
 
-## Đã xử lý
+## Handled
 
-<!-- agent chuyển dòng xuống đây kèm ngày và link (mục spec, issue); không xoá chữ của bạn -->
+<!-- the agent moves lines down here with the date and a link (spec section, issue); it never deletes your words -->

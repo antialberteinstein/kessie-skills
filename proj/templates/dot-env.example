@@ -1,6 +1,6 @@
-# {{PROJECT_NAME}} — biến môi trường mẫu. Sao chép thành .env (đã được gitignore) và điền giá trị.
-# Chỉ biến PUBLIC (được nhúng vào client) được đặt tiền tố public của framework, ví dụ EXPO_PUBLIC_ / NEXT_PUBLIC_ / VITE_.
-# KHÔNG đặt service-role key, secret của cron/webhook, private key vào file client.
+# {{PROJECT_NAME}} — sample environment variables. Copy to .env (already gitignored) and fill in the values.
+# Only PUBLIC variables (embedded in the client) get the framework's public prefix, e.g. EXPO_PUBLIC_ / NEXT_PUBLIC_ / VITE_.
+# NEVER put service-role keys, cron/webhook secrets or private keys in client files.
 
 # TODO_PUBLIC_API_URL=https://example.invalid
 # TODO_PUBLIC_PUBLISHABLE_KEY=replace-me

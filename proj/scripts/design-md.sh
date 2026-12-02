@@ -23,43 +23,43 @@ case "$cmd" in
 import json, sys
 f = sys.argv[1].lower()
 names = [e["name"] for e in json.load(sys.stdin) if e["type"] == "dir" and f in e["name"].lower()]
-print(f"{len(names)} mẫu" + (f" khớp \"{f}\"" if f else "") + ":")
+print(f"{len(names)} designs" + (f" matching \"{f}\"" if f else "") + ":")
 for i in range(0, len(names), 6): print("  " + "  ".join(n.ljust(14) for n in names[i:i+6]))
-print("Xem trước: https://getdesign.md/<tên>/design-md")' "$filter" ;;
+print("Preview: https://getdesign.md/<name>/design-md")' "$filter" ;;
   show)
-    name="${1:-}"; valid_name "$name" || { echo "Tên mẫu không hợp lệ: '$name'" >&2; exit 2; }
+    name="${1:-}"; valid_name "$name" || { echo "Invalid design name: '$name'" >&2; exit 2; }
     raw main "$name" | python3 -c '
 import re, sys
 t = sys.stdin.read()
 m = re.match(r"^---\n(.*?)\n---\n", t, re.S)
-if not m: sys.exit("Không thấy frontmatter")
+if not m: sys.exit("No frontmatter found")
 fm = m.group(1)
 desc = re.search(r"^description:\s*(.+)$", fm, re.M)
-print("Mô tả:", (desc.group(1).strip().strip("\"")[:400] + "…") if desc else "-")
+print("Description:", (desc.group(1).strip().strip("\"")[:400] + "…") if desc else "-")
 block = lambda k: re.search(rf"^{k}:\n((?:  .*\n?)+)", fm + "\n", re.M)
 c = block("colors")
 if c:
     cols = re.findall(r"^  ([a-z0-9-]+):\s*\"?(#[0-9a-fA-F]{3,8})", c.group(1), re.M)
-    print("Màu (" + str(len(cols)) + "):", ", ".join(f"{k} {v}" for k, v in cols[:14]), "…" if len(cols) > 14 else "")
+    print("Colors (" + str(len(cols)) + "):", ", ".join(f"{k} {v}" for k, v in cols[:14]), "…" if len(cols) > 14 else "")
 fonts = sorted(set(re.findall(r"fontFamily:\s*\"?([^\",\n]+)", fm)))
-print("Font:", "; ".join(f.strip("\x27 ") for f in fonts[:5]))
+print("Fonts:", "; ".join(f.strip("\x27 ") for f in fonts[:5]))
 for k in ("rounded", "spacing", "components"):
     b = block(k)
     if b: print(k + ":", len(re.findall(r"^  [a-z0-9-]+:", b.group(1), re.M)), "token")
 heads = re.findall(r"^## (.+)$", t[m.end():], re.M)
-print("Mục:", " · ".join(heads))'
-    echo "Xem trước: https://getdesign.md/$name/design-md" ;;
+print("Sections:", " · ".join(heads))'
+    echo "Preview: https://getdesign.md/$name/design-md" ;;
   fetch)
     name="${1:-}"; dir="${2:-}"; force="${3:-}"
-    valid_name "$name" || { echo "Tên mẫu không hợp lệ: '$name'" >&2; exit 2; }
-    [ -d "$dir" ] || { echo "Thư mục dự án không tồn tại: $dir" >&2; exit 2; }
+    valid_name "$name" || { echo "Invalid design name: '$name'" >&2; exit 2; }
+    [ -d "$dir" ] || { echo "Project directory does not exist: $dir" >&2; exit 2; }
     dest="$dir/DESIGN.md"
-    if [ -e "$dest" ] && [ "$force" != "--force" ]; then echo "Đã có $dest — không ghi đè (thêm --force nếu người dùng đồng ý)." >&2; exit 1; fi
-    commit="$(sha)" || { echo "Không lấy được commit của $REPO" >&2; exit 1; }
-    tmp="$(mktemp)"; raw "$commit" "$name" > "$tmp" || { rm -f "$tmp"; echo "Không tải được design-md/$name/DESIGN.md" >&2; exit 1; }
-    head -1 "$tmp" | grep -qx -- '---' || { rm -f "$tmp"; echo "File tải về không có frontmatter DESIGN.md hợp lệ" >&2; exit 1; }
+    if [ -e "$dest" ] && [ "$force" != "--force" ]; then echo "$dest already exists — not overwriting (add --force if the user agrees)." >&2; exit 1; fi
+    commit="$(sha)" || { echo "Could not get the commit of $REPO" >&2; exit 1; }
+    tmp="$(mktemp)"; raw "$commit" "$name" > "$tmp" || { rm -f "$tmp"; echo "Could not download design-md/$name/DESIGN.md" >&2; exit 1; }
+    head -1 "$tmp" | grep -qx -- '---' || { rm -f "$tmp"; echo "The downloaded file has no valid DESIGN.md frontmatter" >&2; exit 1; }
     mv "$tmp" "$dest"
-    echo "Đã ghi $dest ($(wc -l < "$dest" | tr -d ' ') dòng)"
-    echo "Nguồn: $REPO@$commit design-md/$name/DESIGN.md (MIT) — ghi vào ADR thiết kế." ;;
+    echo "Wrote $dest ($(wc -l < "$dest" | tr -d ' ') lines)"
+    echo "Source: $REPO@$commit design-md/$name/DESIGN.md (MIT) — record this in the design ADR." ;;
   *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

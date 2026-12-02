@@ -1,39 +1,39 @@
 # {{PROJECT_NAME}}
 
-<!-- TODO: 1–2 câu: sản phẩm làm gì, cho ai. -->
+<!-- TODO: 1–2 sentences: what the product does, and for whom. -->
 
 ![version](https://img.shields.io/badge/version-0.1.0_Beta-blue)
 
-## Tài liệu
+## Documentation
 
-| Tài liệu | Nội dung |
+| Document | Content |
 |---|---|
-| [docs/RequirementsOutline.md](docs/RequirementsOutline.md) | Đặc tả sản phẩm (nguồn sự thật) |
-| [docs/decisions/](docs/decisions/) | Quyết định kiến trúc (ADR) |
-| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Nhánh, PR, CI, phát hành |
-| [docs/SECURITY.md](docs/SECURITY.md) | Biện pháp bảo mật, giới hạn, audit dependency |
-| [CLAUDE.md](CLAUDE.md) | Hướng dẫn cho coding agent |
-| [prompts/](prompts/) | Prompt giao việc theo giai đoạn |
-| [CHANGELOG.md](CHANGELOG.md) | Lịch sử thay đổi |
+| [docs/RequirementsOutline.md](docs/RequirementsOutline.md) | Product spec (source of truth) |
+| [docs/decisions/](docs/decisions/) | Architecture decisions (ADRs) |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Branches, PRs, CI, releases |
+| [docs/SECURITY.md](docs/SECURITY.md) | Security measures, limits, dependency audit |
+| [CLAUDE.md](CLAUDE.md) | Instructions for coding agents |
+| [prompts/](prompts/) | Phase-by-phase task prompts |
+| [CHANGELOG.md](CHANGELOG.md) | Change history |
 
-## Chạy local
+## Running locally
 
 ```bash
-# TODO: cài đặt, cấu hình biến môi trường (xem .env.example), chạy dev
+# TODO: install, configure environment variables (see .env.example), run dev
 ```
 
-## Cấu hình dịch vụ
+## Service configuration
 
-<!-- TODO: các dịch vụ ngoài (DB/Auth/Storage/push…), biến public vs secret, cách áp dụng migration lên môi trường thật. -->
+<!-- TODO: external services (DB/Auth/Storage/push…), public vs secret variables, how migrations are applied to the real environment. -->
 
-## Kiểm tra
+## Checks
 
 ```bash
 # TODO: typecheck · lint · format check · unit test (+coverage) · e2e · build
 ```
 
-Ghi rõ mỗi loại kiểm tra chứng minh được gì và **không** chứng minh được gì (ví dụ: web preview không thay thế thiết bị thật).
+State clearly what each kind of check proves and what it does **not** prove (e.g. a web preview doesn't replace a real device).
 
-## Cấu trúc
+## Structure
 
-<!-- TODO: cây thư mục chính và trách nhiệm từng tầng (domain / data / services / ui …). -->
+<!-- TODO: main directory tree and each layer's responsibility (domain / data / services / ui …). -->

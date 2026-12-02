@@ -1,60 +1,60 @@
-# spec — Spec là của người dùng
+# spec — The spec belongs to the user
 
-Tham số (phần sau tên chế độ):
-- Văn bản mô tả → §1 "Mô tả tự do".
-- `thảo luận <chủ đề>` → §2. `inbox` → §3. `xem [module]` → §4.
-- Trống → chưa có `docs/RequirementsOutline.md` thì bắt đầu bằng idea brief (`references/requirements.md` §1); có rồi thì hỏi người dùng muốn mô tả, thảo luận hay xử lý inbox.
+Arguments (after the mode name):
+- Descriptive text → §1 "Free description".
+- `discuss <topic>` → §2. `inbox` → §3. `view [module]` → §4.
+- Empty → if there is no `docs/RequirementsOutline.md` yet, start with the idea brief (`references/requirements.md` §1); otherwise ask the user whether they want to describe, discuss, or process the inbox.
 
-**Vai trò của agent:** hỏi, đề xuất, viết lại cho rõ, chỉ ra mâu thuẫn, lỗ hổng và hệ quả. **Không tự chốt.** Mọi thay đổi vào file spec được trình dưới dạng đề xuất (diff hoặc đoạn trước/sau); chỉ ghi vào file sau khi người dùng đồng ý, và mỗi quyết định được ghi vào "Lịch sử quyết định".
+**The agent's role:** ask, propose, rewrite for clarity, point out contradictions, gaps and consequences. **Never decide on its own.** Every change to a spec file is presented as a proposal (a diff or a before/after passage); write to the file only after the user agrees, and record each decision in "Decision history".
 
-## Spec nằm ở đâu
+## Where the spec lives
 
-| Nơi | Ai viết | Nội dung |
+| Place | Who writes it | Content |
 |---|---|---|
-| `docs/spec-inbox.md` | Người dùng, bất cứ lúc nào, không cần cấu trúc | Ý tưởng, thay đổi muốn có, điều chưa ưng |
-| `/kessie-skills:proj spec <mô tả>` | Người dùng, trong chat | Như inbox, nhưng xử lý ngay |
-| `docs/RequirementsOutline.md` | Agent đề xuất, người dùng duyệt | Hành vi đã chốt (nguồn sự thật), cuối file có "Lịch sử quyết định" |
-| `docs/modules/<Module>.md` | Agent đề xuất, người dùng duyệt | Luồng, quy tắc, dữ liệu, bảng AC; đầu file ghi `Trạng thái: Nháp \| Đã duyệt YYYY-MM-DD` |
-| `DESIGN.md` | Qua `/kessie-skills:proj design` | Giao diện trông thế nào |
-| `docs/decisions/` | Qua kickoff › architecture | Quyết định kỹ thuật (ADR) |
+| `docs/spec-inbox.md` | The user, any time, no structure needed | Ideas, changes they want, things they aren't happy with |
+| `/kessie-skills:proj spec <description>` | The user, in chat | Like the inbox, but handled right away |
+| `docs/RequirementsOutline.md` | Agent proposes, user approves | Decided behavior (source of truth), with "Decision history" at the end of the file |
+| `docs/modules/<Module>.md` | Agent proposes, user approves | Flows, rules, data, AC table; the top of the file says `Status: Draft \| Approved YYYY-MM-DD` |
+| `DESIGN.md` | Through `/kessie-skills:proj design` | What the UI looks like |
+| `docs/decisions/` | Through kickoff › architecture | Technical decisions (ADRs) |
 
-Khung của các file: `references/requirements.md`, `references/idea-brief-template.md`, `references/module-breakdown-template.md`. Nếu chưa có file thì tạo từ template của skill kickoff (`<skill-dir>/templates/docs/`).
+File skeletons: `references/requirements.md`, `references/idea-brief-template.md`, `references/module-breakdown-template.md`. If a file doesn't exist yet, create it from the kickoff skill's templates (`<skill-dir>/templates/docs/`).
 
-## 1. Mô tả tự do
+## 1. Free description
 
-1. Đọc spec hiện có (nếu có) để tránh trùng hoặc mâu thuẫn.
-2. Tách mô tả của người dùng thành: **hành vi mới · thay đổi hành vi · quy tắc nghiệp vụ · dữ liệu · ngoài phạm vi · câu hỏi mở**.
-3. Ánh xạ từng ý vào mục của RequirementsOutline hoặc module tương ứng. Ý mới đủ lớn thì đề xuất module mới.
-4. Trình đề xuất: bản tóm tắt dễ đọc trước, sau đó là diff, kèm AC dự kiến (`| AC-NN | Tình huống | Kết quả |`).
-5. Hỏi tối đa 3 câu quan trọng nhất trước (câu nào ảnh hưởng tới dữ liệu hay kiến trúc thì hỏi trước); các câu khác ghi vào "Câu hỏi mở".
-6. Người dùng duyệt thì ghi vào file và thêm dòng "Lịch sử quyết định".
+1. Read the existing spec (if any) to avoid duplicates or contradictions.
+2. Split the user's description into: **new behavior · behavior change · business rule · data · out of scope · open question**.
+3. Map each point to the matching section of RequirementsOutline or the module. If a new point is big enough, propose a new module.
+4. Present the proposal: an easy-to-read summary first, then the diff, with the expected AC (`| AC-NN | Scenario | Result |`).
+5. Ask at most the 3 most important questions first (questions affecting data or architecture go first); write the rest under "Open questions".
+6. When the user approves, write to the file and add a "Decision history" line.
 
-## 2. Thảo luận
+## 2. Discussion
 
-- Hỏi **từng câu một**. Mỗi câu kèm 2–3 phương án, **một đề xuất** và hệ quả của từng phương án (dữ liệu, UX, chi phí, độ phức tạp).
-- Sau mỗi 3–5 câu, tóm tắt những gì đã thống nhất.
-- Khi người dùng nói "chốt" (hoặc tương đương): trình bản ghi cuối cùng rồi ghi vào spec như §1 bước 6.
-- Nếu chủ đề đụng kiến trúc (Auth, backend, phân quyền), ghi chú "cần ADR" và gợi ý người dùng chạy `/kessie-skills:proj kickoff` hoặc cập nhật ADR.
+- Ask **one question at a time**. Each question comes with 2–3 options, **one recommendation** and the consequences of each option (data, UX, cost, complexity).
+- After every 3–5 questions, summarize what has been agreed.
+- When the user says "decided" (or equivalent): present the final record, then write it to the spec as in §1 step 6.
+- If the topic touches architecture (auth, backend, authorization), note "needs an ADR" and suggest the user run `/kessie-skills:proj kickoff` or update the ADR.
 
 ## 3. Inbox
 
-Đọc mục "Chưa xử lý" trong `docs/spec-inbox.md`. Phân loại từng dòng:
+Read the "Open" section of `docs/spec-inbox.md`. Classify each line:
 
-| Loại | Đề xuất |
+| Type | Proposal |
 |---|---|
-| Thay đổi spec | Như §1 |
-| Lỗi | Soạn issue `[Bug]` (người dùng duyệt) |
-| Ý tưởng để sau | Thêm vào "Giới hạn hiện tại / Roadmap" của RequirementsOutline |
-| Cần bàn thêm | Mở §2 với chủ đề đó |
+| Spec change | As in §1 |
+| Bug | Draft a `[Bug]` issue (the user approves) |
+| Idea for later | Add to "Current limitations / Roadmap" in RequirementsOutline |
+| Needs more discussion | Open §2 with that topic |
 
-Sau khi người dùng duyệt: chuyển dòng sang "Đã xử lý" kèm ngày và link (mục spec, issue). Không xoá chữ của người dùng.
+After the user approves: move the line to "Handled" with the date and a link (spec section, issue). Never delete the user's words.
 
-## 4. Xem
+## 4. View
 
-Tóm tắt spec hiện tại (hoặc của một module): khả năng, số AC, trạng thái duyệt, câu hỏi mở. Nếu có code, chỉ ra chỗ code và spec lệch nhau (đọc code, không sửa).
+Summarize the current spec (or one module's): capabilities, number of AC, approval status, open questions. If there is code, point out where code and spec diverge (read the code, don't change it).
 
-## Sau khi spec thay đổi
+## After the spec changes
 
-- AC mới hoặc đổi → gợi ý `/kessie-skills:proj plan` để tách thành issue.
-- Đụng giao diện → gợi ý `/kessie-skills:proj design` nếu cần thành phần mới trong DESIGN.md.
-- Spec đã duyệt mà bị đổi: ghi rõ ảnh hưởng tới dữ liệu cũ và AC cũ trong "Lịch sử quyết định".
+- New or changed AC → suggest `/kessie-skills:proj plan` to split them into issues.
+- Touches the UI → suggest `/kessie-skills:proj design` if DESIGN.md needs a new component.
+- If an approved spec changes: record the impact on existing data and existing AC in "Decision history".

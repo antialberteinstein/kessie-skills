@@ -1,17 +1,17 @@
-# Prompt giao việc — {{PROJECT_NAME}}
+# Task prompts — {{PROJECT_NAME}}
 
-Thư mục này lưu prompt đã dựng nên dự án:
-- [`LOG.md`](LOG.md) — nhật ký **mọi** yêu cầu của người dùng dẫn tới thay đổi trong repo (theo quy tắc trong CLAUDE.md).
-- `NN-slug.txt` — prompt giao việc cho từng giai đoạn lớn, mô tả bên dưới.
+This directory stores the prompts that built the project:
+- [`LOG.md`](LOG.md) — a log of **every** user request that led to a change in the repo (per the rules in CLAUDE.md).
+- `NN-slug.txt` — task prompts for each large phase, described below.
 
-Mỗi file `NN-slug.txt` là một giai đoạn xây dựng có thể giao cho coding agent: VAI TRÒ VÀ BỐI CẢNH · MỤC TIÊU · PHẠM VI · NGOÀI PHẠM VI · ĐẦU RA · TIÊU CHÍ HOÀN THÀNH. Chạy theo thứ tự; prompt sau bổ sung lên kết quả trước. `docs/RequirementsOutline.md` là đặc tả cuối cùng và thắng khi mâu thuẫn.
+Each `NN-slug.txt` file is one build phase that can be handed to a coding agent: ROLE AND CONTEXT · GOAL · SCOPE · OUT OF SCOPE · OUTPUT · DONE CRITERIA. Run them in order; each prompt builds on the previous result. `docs/RequirementsOutline.md` is the final spec and wins when there is a conflict.
 
-| File | Mục đích | Issue/PR |
+| File | Purpose | Issue/PR |
 |---|---|---|
-| 01-foundation.txt | TODO: nền tảng (auth, dữ liệu, điều hướng, CI) | |
+| 01-foundation.txt | TODO: foundation (auth, data, navigation, CI) | |
 
-## Quy tắc biên tập
-- Giữ ý định sản phẩm; bỏ hội thoại; gộp các lời phê duyệt vào prompt.
-- Không tạo prompt chỉ để sửa lỗi — lỗi là issue.
-- Không chứa URL dự án thật, mật khẩu, key, token, dữ liệu tài khoản.
-- Mỗi prompt kết thúc bằng tiêu chí hoàn thành quan sát được và câu "không tuyên bố đã xác minh môi trường thật khi chưa có bằng chứng".
+## Editing rules
+- Keep the product intent; drop the conversation; fold approvals into the prompt.
+- Don't create a prompt just to fix a bug — a bug is an issue.
+- No real project URLs, passwords, keys, tokens or account data.
+- Each prompt ends with observable done criteria and the sentence "don't claim the real environment is verified without evidence".

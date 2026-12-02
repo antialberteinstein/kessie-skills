@@ -1,61 +1,61 @@
-# lead — Trạng thái, kế hoạch, bảo trì
+# lead — Status, planning, maintenance
 
-Các chế độ thuộc phần này:
-- `status` → §1. `issue <mô tả>` → §2a. `plan [milestone]` → §2–3. `triage [#issue]` → §4. `report` → §5. `deps` → `references/dependencies.md`.
+Modes in this part:
+- `status` → §1. `issue <description>` → §2a. `plan [milestone]` → §2–3. `triage [#issue]` → §4. `report` → §5. `deps` → `references/dependencies.md`.
 
-Nguyên tắc: **một backlog duy nhất (issue tracker) · mỗi issue vừa một PR · mỗi phiên bản là một milestone · agent đề xuất, người dùng duyệt mọi thao tác ghi lên tracker.**
+Principles: **a single backlog (the issue tracker) · each issue fits one PR · each version is a milestone · the agent proposes, the user approves every write to the tracker.**
 
-## 1. Chụp trạng thái (luôn làm trước)
+## 1. Snapshot the state (always first)
 
 ```bash
 <skill-dir>/scripts/project-snapshot.sh <repo>
 ```
 
-Script chỉ đọc. Nó tự nhận biết package.json, app.json, pyproject.toml, Cargo.toml, pubspec.yaml, và chạy được cả với repo chưa có commit hay remote.
+The script is read-only. It detects package.json, app.json, pyproject.toml, Cargo.toml, pubspec.yaml on its own, and works even on a repo with no commits or remote yet.
 
-| Tín hiệu | Đề xuất |
+| Signal | Proposal |
 |---|---|
-| Chưa có commit, hoặc một commit khổng lồ | Commit nền ngay; từ nay mỗi giai đoạn một PR |
-| File TODO/ISSUES/STATUS còn mục chưa xong | Chuyển thành issue, link ngược lại, hỏi có xoá file cũ không |
-| File trạng thái lâu không sửa so với release gần nhất | Đã cũ: cập nhật theo release hoặc bỏ |
-| PR Dependabot mở quá 7 ngày | `references/dependencies.md` |
-| `[Unreleased]` có nội dung, nhiều commit kể từ tag | Gợi ý `/kessie-skills:proj ship release X.Y.Z` |
-| Nhánh đã merge, `main` local tụt sau remote | Đề xuất dọn và pull |
-| File chưa theo dõi không thuộc kế hoạch nào | Hỏi: commit, gitignore hay xoá |
+| No commits yet, or one giant commit | Commit the foundation now; from now on one PR per phase |
+| A TODO/ISSUES/STATUS file still has unfinished items | Turn them into issues, link back, ask whether to delete the old file |
+| A status file not edited for a long time relative to the latest release | Stale: update it to match the release or drop it |
+| A Dependabot PR open more than 7 days | `references/dependencies.md` |
+| `[Unreleased]` has content, many commits since the tag | Suggest `/kessie-skills:proj ship release X.Y.Z` |
+| Merged branches, local `main` behind remote | Propose cleanup and pull |
+| Untracked files that belong to no plan | Ask: commit, gitignore or delete |
 
-## 2a. Tạo một issue từ mô tả
+## 2a. Create one issue from a description
 
-1. Phân loại: Feature / Bug / Verify / Chore. Tìm issue trùng (`gh issue list --search "<từ khoá>" --state all`); nếu trùng thì đề xuất bình luận vào issue cũ thay vì tạo mới.
-2. Feature mà spec chưa có hành vi này: dừng lại. Gợi ý người dùng chạy `/kessie-skills:proj spec <mô tả>` trước (spec là của người dùng), hoặc ghi rõ trong issue là "chưa có trong spec" nếu người dùng muốn làm luôn.
-3. Soạn nội dung theo `references/issue-templates.md`: AC (trích từ `docs/modules/*.md` hoặc 2–5 tiêu chí đề xuất), phạm vi kỹ thuật, ngoài phạm vi, điều kiện đóng. Cỡ L thì đề xuất tách thành nhiều issue.
-4. Trình bản nháp (tiêu đề, nội dung, label, milestone). **Chỉ tạo khi người dùng đồng ý:** `gh issue create --title … --body-file … [--label …] [--milestone …]`.
-5. In số issue và gợi ý bước tiếp theo: `/kessie-skills:proj build <số>`.
+1. Classify: Feature / Bug / Verify / Chore. Look for duplicates (`gh issue list --search "<keyword>" --state all`); if there is one, propose commenting on the old issue instead of creating a new one.
+2. A Feature whose behavior is not in the spec yet: stop. Suggest the user run `/kessie-skills:proj spec <description>` first (the spec belongs to the user), or mark the issue clearly as "not in the spec yet" if the user wants to go ahead anyway.
+3. Draft the content per `references/issue-templates.md`: AC (quoted from `docs/modules/*.md` or 2–5 proposed criteria), technical scope, out of scope, closing condition. For size L, propose splitting it into several issues.
+4. Present the draft (title, body, labels, milestone). **Create it only when the user agrees:** `gh issue create --title … --body-file … [--label …] [--milestone …]`.
+5. Print the issue number and suggest the next step: `/kessie-skills:proj build <number>`.
 
-## 2. Từ đặc tả đến issue
+## 2. From spec to issues
 
-- Mỗi nhóm AC trong `docs/modules/*.md` thành một issue vừa một PR. Mẫu: `references/issue-templates.md` (Feature, Bug, Verify, Chore).
-- Sắp theo phụ thuộc: `nền (CI, cấu hình, mô hình dữ liệu hoặc API công khai) → lõi + test → giao diện hoặc lệnh + E2E/golden → tích hợp và job nền → kiểm chứng môi trường thật → release`. Ưu tiên một luồng mỏng chạy đầu-cuối trước.
+- Each AC group in `docs/modules/*.md` becomes one issue that fits one PR. Templates: `references/issue-templates.md` (Feature, Bug, Verify, Chore).
+- Order by dependency: `foundation (CI, config, data model or public API) → core + tests → UI or commands + E2E/golden → integrations and background jobs → real-environment verification → release`. Prefer a thin end-to-end slice first.
 
-## 3. Milestone
+## 3. Milestones
 
-- `0.x` là beta: thêm tính năng thì tăng minor, chỉ sửa lỗi thì tăng patch. `1.0.0` khi phạm vi v1 đã xong và đã kiểm chứng; với thư viện, đó là khi API công khai đã ổn định.
-- Nguồn ứng viên theo thứ tự: bug đang mở → mục chưa xác minh → "Giới hạn hiện tại" trong đặc tả → yêu cầu mới → bảo trì.
-- Trình bản kế hoạch (bảng issue · loại · cỡ · phụ thuộc · rủi ro · tiêu chí phát hành) cho người dùng duyệt **trước khi** tạo trên GitHub.
+- `0.x` is beta: new features bump the minor, bug fixes only bump the patch. `1.0.0` when the v1 scope is done and verified; for a library, when the public API is stable.
+- Candidate sources, in order: open bugs → unverified items → "Current limitations" in the spec → new requests → maintenance.
+- Present the plan (table of issue · type · size · dependencies · risk · release criteria) for the user's approval **before** creating anything on GitHub.
 
 ## 4. Triage
 
-Đủ thông tin chưa → phân loại (bug/feature/chore/verify) → cỡ (L thì tách nhỏ) → có đụng ADR không (có thì hỏi người dùng) → lỗi chỉ tái hiện trên môi trường thật thì ghi điều kiện đóng.
+Enough information? → classify (bug/feature/chore/verify) → size (split L) → does it touch an ADR (if so, ask the user) → if a bug only reproduces in the real environment, write the closing condition.
 
-## 5. Báo cáo tiến độ
+## 5. Progress report
 
 ```markdown
-# Tiến độ <dự án> — YYYY-MM-DD
-Phiên bản <tag> · Unreleased <n> · CI main <xanh/đỏ>
-## Đã xong (PR → issue) · ## Đang làm / bị chặn · ## Rủi ro và chưa xác minh · ## Đề xuất tiếp theo (tối đa 3)
+# <project> progress — YYYY-MM-DD
+Version <tag> · Unreleased <n> · CI main <green/red>
+## Done (PR → issue) · ## In progress / blocked · ## Risks and unverified · ## Next proposals (at most 3)
 ```
 
-Chỉ báo cáo những gì đã kiểm tra.
+Report only what you have checked.
 
-## Không làm khi chưa có xác nhận
+## Don't do without confirmation
 
-Tạo, đóng hay sửa issue/milestone/label; xoá nhánh; merge; đóng PR của bot; xoá file theo dõi cũ.
+Create, close or edit issues/milestones/labels; delete branches; merge; close bot PRs; delete old tracking files.

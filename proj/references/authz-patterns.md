@@ -1,4 +1,4 @@
-# Mẫu phân quyền theo nền tảng
+# Authorization patterns by platform
 
 ## Postgres / Supabase (RLS)
 
@@ -11,7 +11,7 @@ create table public.items (
  amount bigint not null check (amount > 0),
  created_at timestamptz default clock_timestamp(),
  unique(owner_id, id),
- foreign key(owner_id, category_id) references public.categories(owner_id, id)  -- chặn tham chiếu chéo
+ foreign key(owner_id, category_id) references public.categories(owner_id, id)  -- blocks cross-account references
 );
 alter table public.items enable row level security;
 create policy own_items on public.items for all to authenticated
@@ -28,7 +28,7 @@ grant select, insert, update, delete on public.items to authenticated;
 commit;
 ```
 
-Test (chạy trên Postgres cô lập, sau khi bootstrap giả lập `auth.users`, `auth.uid()` đọc từ `request.jwt.claim.sub`, và các role `authenticated`/`anon`):
+Test (run on an isolated Postgres, after bootstrapping a simulated `auth.users`, an `auth.uid()` that reads `request.jwt.claim.sub`, and the `authenticated`/`anon` roles):
 
 ```sql
 \set ON_ERROR_STOP on
@@ -37,8 +37,8 @@ begin;
 set local role authenticated;
 set local request.jwt.claim.sub = '<owner-uuid>';
 do $$ begin
-  -- insert hợp lệ; rồi: if (select count(*) from public.items) <> 1 then raise exception '...'; end if;
-  -- tham chiếu category của user khác → expect foreign_key_violation
+  -- valid insert; then: if (select count(*) from public.items) <> 1 then raise exception '...'; end if;
+  -- reference another user's category → expect foreign_key_violation
 end $$;
 set local request.jwt.claim.sub = '<other-uuid>';
 do $$ begin
@@ -51,7 +51,7 @@ reset role; rollback;
 \echo 'items authz passed'
 ```
 
-Lưu ý: PostgREST upsert chạy BEFORE INSERT rồi BEFORE UPDATE khi có conflict, nên trigger giữ `created_at` phải xử lý cả hai.
+Note: a PostgREST upsert runs BEFORE INSERT and then BEFORE UPDATE on conflict, so the trigger that keeps `created_at` must handle both.
 
 ## Firebase (Firestore Security Rules)
 
@@ -65,27 +65,27 @@ match /users/{uid}/items/{itemId} {
 }
 ```
 
-Test bằng `@firebase/rules-unit-testing` trên Emulator Suite: chủ sở hữu được phép; user khác bị từ chối; chưa đăng nhập bị từ chối; dữ liệu sai kiểu bị từ chối; `createdAt` không sửa được.
+Test with `@firebase/rules-unit-testing` on the Emulator Suite: the owner is allowed; another user is denied; signed-out is denied; wrongly typed data is denied; `createdAt` can't be changed.
 
-## Backend riêng (REST/RPC)
+## Custom backend (REST/RPC)
 
-- Middleware xác thực gắn `userId` vào context. **Mọi truy vấn** có điều kiện `where owner_id = :userId`, đóng gói trong repository để không thể quên.
-- Ràng buộc DB như trên (FK ghép, check). Không tin `owner_id` client gửi lên, luôn lấy từ token.
-- Test API: 401 khi thiếu token; 404 (không phải 403, tránh lộ sự tồn tại) khi truy cập bản ghi của người khác; 422 khi dữ liệu sai.
+- Auth middleware attaches `userId` to the context. **Every query** has a `where owner_id = :userId` condition, wrapped in a repository so it can't be forgotten.
+- DB constraints as above (composite FK, check). Never trust an `owner_id` sent by the client; always take it from the token.
+- API tests: 401 without a token; 404 (not 403, to avoid revealing existence) when accessing someone else's record; 422 for invalid data.
 
-## Danh sách test phân quyền tối thiểu (mọi nền tảng)
+## Minimum authorization test list (all platforms)
 
-- [ ] Chủ sở hữu: tạo, đọc, sửa, xoá được.
-- [ ] Người khác: không đọc, sửa, xoá được bản ghi của chủ sở hữu.
-- [ ] Không tạo được bản ghi trỏ tới tài nguyên của người khác.
-- [ ] Ẩn danh: bị từ chối.
-- [ ] Ràng buộc nghiệp vụ chặn dữ liệu sai ở tầng dữ liệu.
-- [ ] Trường bất biến (created_at, owner) không đổi được qua update hoặc upsert.
-- [ ] Hàm hoặc endpoint đặc quyền: chỉ vai trò được phép gọi được.
+- [ ] Owner: can create, read, update, delete.
+- [ ] Others: can't read, update or delete the owner's records.
+- [ ] Can't create a record pointing to someone else's resource.
+- [ ] Anonymous: denied.
+- [ ] Business constraints block invalid data at the data layer.
+- [ ] Immutable fields (created_at, owner) can't change through update or upsert.
+- [ ] Privileged functions or endpoints: only allowed roles can call them.
 
-## Nhiều người dùng chung dữ liệu (team / tổ chức / tenant)
+## Many users sharing data (team / organization / tenant)
 
-Dữ liệu thuộc về tổ chức, không thuộc về từng người. Quyền đọc và ghi đi theo **membership** và vai trò.
+Data belongs to the organization, not to individuals. Read and write rights follow **membership** and role.
 
 ```sql
 begin;
@@ -125,6 +125,6 @@ grant select, insert, update, delete on public.orgs, public.memberships, public.
 commit;
 ```
 
-Test bắt buộc thêm: thành viên đọc được dữ liệu tổ chức của mình · **người ngoài tổ chức không thấy gì** · member không xoá được (chỉ owner/admin) · member không tự nâng vai trò · không chuyển được bản ghi sang tổ chức mình không thuộc về (`with check`) · rời tổ chức thì mất quyền ngay. Tạo tổ chức kèm membership owner đầu tiên nên dùng một RPC (security definer) để thao tác nguyên tử.
+Additional required tests: members can read their organization's data · **outsiders see nothing** · a member can't delete (only owner/admin) · a member can't raise their own role · a record can't be moved to an organization you don't belong to (`with check`) · leaving the organization revokes access immediately. Creating an organization together with its first owner membership should go through an RPC (security definer) so it is atomic.
 
-Firebase: lưu `members/{uid}: role` trong document tổ chức, rule kiểm tra `get(/databases/$(database)/documents/orgs/$(orgId)).data.members[request.auth.uid]`. Backend riêng: middleware nạp membership, truy vấn luôn lọc theo `org_id` lấy từ membership, không lấy từ dữ liệu client gửi lên.
+Firebase: store `members/{uid}: role` in the organization document, and have the rule check `get(/databases/$(database)/documents/orgs/$(orgId)).data.members[request.auth.uid]`. Custom backend: middleware loads the membership, and queries always filter by the `org_id` taken from the membership, never from data the client sends.
