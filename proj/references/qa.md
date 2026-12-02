@@ -1,53 +1,53 @@
-# Kiểm chứng và bằng chứng
+# Verification and evidence
 
-Nguyên tắc: **chỉ tuyên bố những gì đã chạy và quan sát được. Mỗi lớp test chứng minh một phạm vi khác nhau. Không dùng lớp này để thay cho lớp khác.**
+Principle: **claim only what you have run and observed. Each test layer proves a different scope. Never use one layer in place of another.**
 
-## Các lớp kiểm thử
+## Test layers
 
-| Lớp | Công cụ ví dụ | Chứng minh | KHÔNG chứng minh |
+| Layer | Example tools | Proves | Does NOT prove |
 |---|---|---|---|
-| Tĩnh | typecheck, lint, format, test AST tuỳ chỉnh | Kiểu, quy ước, bất biến mã nguồn | Hành vi |
-| Unit/integration | Vitest/Jest/pytest/flutter test + coverage | Logic domain, repository với port giả, map lỗi | UI thật, mạng, nền tảng |
-| E2E (backend giả lập) | Playwright/Cypress/Detox/Maestro | Luồng, CRUD, reload, thứ tự, layout trên viewport | Auth/DB thật; tính năng native nếu chạy trên web |
-| DB/emulator cô lập | Postgres container, Firebase emulator | Migration, phân quyền, ràng buộc, trigger | Môi trường thật đã được áp dụng |
-| Build | bundle/APK/IPA/web build | Biên dịch và đóng gói được | Chạy đúng trên máy, ký bản cài, credentials |
-| Thiết bị / môi trường thật | Checklist thủ công hoặc device farm | Hành vi thật: bàn phím, Back, quyền, push, phiên | — |
-| Production chỉ đọc | Script kiểm tra schema/cấu hình | Môi trường thật đúng cấu hình | — |
+| Static | typecheck, lint, format, custom AST tests | Types, conventions, source invariants | Behavior |
+| Unit/integration | Vitest/Jest/pytest/flutter test + coverage | Domain logic, repositories with fake ports, error mapping | Real UI, network, platform |
+| E2E (simulated backend) | Playwright/Cypress/Detox/Maestro | Flows, CRUD, reload, ordering, layout per viewport | Real auth/DB; native features if run on the web |
+| Isolated DB/emulator | Postgres container, Firebase emulator | Migrations, authorization, constraints, triggers | That the real environment has been updated |
+| Build | bundle/APK/IPA/web build | It compiles and packages | That it runs correctly on a machine, installer signing, credentials |
+| Real device / environment | Manual checklist or device farm | Real behavior: keyboard, Back, permissions, push, sessions | — |
+| Read-only production | Schema/config check script | The real environment is configured correctly | — |
 
-Coverage chỉ tính trên các file đo được. **Không** suy rộng thành "coverage toàn app".
+Coverage counts only the files measured. **Don't** generalize it to "whole-app coverage".
 
-## Kế hoạch kiểm thử (khi bắt đầu module)
+## Test plan (when starting a module)
 
-Với mỗi AC-NN: chọn lớp thấp nhất có thể chứng minh nó, ghi tên test dự kiến, đánh dấu AC nào bắt buộc kiểm trên thiết bị hoặc môi trường thật. Mẫu ở `references/qa-templates.md` §1.
+For each AC-NN: choose the lowest layer that can prove it, write the expected test name, and mark which AC must be checked on a device or the real environment. Template in `references/qa-templates.md` §1.
 
-## Quy trình kiểm chứng một thay đổi
+## Verifying a change
 
-1. Ánh xạ AC liên quan sang bằng chứng.
-2. Chạy các lớp phù hợp. Lớp nào bỏ qua thì nêu lý do.
-3. **Xem kết quả thật:** số test đã qua và đã skip, ảnh chụp màn hình, log. Không tin exit code khi test có thể bị skip.
-4. Test chập chờn: chạy lại một lần để xác nhận. Nếu vẫn chập chờn thì ghi nhận và tạo issue. **Không** xoá hay skip test để CI xanh.
-5. Báo cáo theo mẫu `references/qa-templates.md` §2 (trong PR, issue, hoặc file trạng thái gắn với release).
+1. Map the related AC to evidence.
+2. Run the appropriate layers. For any skipped layer, state why.
+3. **Look at the real results:** number of tests passed and skipped, screenshots, logs. Don't trust the exit code when tests can be skipped.
+4. Flaky tests: re-run once to confirm. If still flaky, record it and create an issue. **Never** delete or skip tests to make CI green.
+5. Report using the template in `references/qa-templates.md` §2 (in the PR, the issue, or a status file tied to the release).
 
-## Thiết bị / môi trường thật
+## Real device / environment
 
-- Dùng đúng bản phát hành (artifact của release, không phải dev server). Tắt dev server để chắc chắn app chạy độc lập.
-- Checklist theo mẫu `references/qa-templates.md` §3, sinh từ các AC có đánh dấu "cần thiết bị". Ghi thiết bị, OS, phiên bản, ngày, mạng. Ảnh phải che dữ liệu cá nhân.
-- Chỉ khi checklist đạt mới dùng `Closes #N` cho lỗi native hoặc production.
+- Use exactly the released build (the release artifact, not the dev server). Turn off the dev server to make sure the app runs on its own.
+- Checklist per the template in `references/qa-templates.md` §3, generated from the AC marked "needs a device". Record device, OS, version, date, network. Screenshots must redact personal data.
+- Use `Closes #N` for native or production bugs only once the checklist passes.
 
-## Bug report tái hiện được
+## A reproducible bug report
 
-Hiện tượng và mong đợi · bước tái hiện tối thiểu · môi trường và phiên bản · tần suất và mạng · mã hỗ trợ hoặc log đã che · giả thuyết (ghi rõ là giả thuyết). Viết test tái hiện trước khi sửa nếu có thể.
+Observed and expected behavior · minimal reproduction steps · environment and version · frequency and network · support code or redacted logs · hypothesis (clearly marked as a hypothesis). Write a reproducing test before fixing if possible.
 
-## Trước khi phát hành
+## Before releasing
 
-- [ ] CI trên nhánh chính xanh.
-- [ ] Mọi AC của milestone có bằng chứng hoặc được ghi là chưa xác minh.
-- [ ] Đã chạy checklist trên bản release candidate.
-- [ ] Migration hoặc rules mới đã áp dụng lên môi trường thật và được kiểm tra chỉ đọc.
-- [ ] Audit dependency không có cảnh báo mới chưa được ghi nhận (`/kessie-skills:proj ship` › security).
+- [ ] CI on the main branch is green.
+- [ ] Every AC in the milestone has evidence or is recorded as unverified.
+- [ ] The checklist has been run on the release candidate.
+- [ ] New migrations or rules have been applied to the real environment and checked read-only.
+- [ ] Dependency audit shows no new, unacknowledged warnings (`/kessie-skills:proj ship` › security).
 
-Skill bên ngoài: `superpowers:verification-before-completion`, `webapp-testing` (Anthropic), `playwright-expert`/`test-master` (Jeffallan), `senior-qa` (alirezarezvani), plugin `unit-testing`, `performance-testing-review` (wshobson).
+External skills: `superpowers:verification-before-completion`, `webapp-testing` (Anthropic), `playwright-expert`/`test-master` (Jeffallan), `senior-qa` (alirezarezvani), plugins `unit-testing`, `performance-testing-review` (wshobson).
 
-## "Môi trường thật" theo loại dự án
+## "Real environment" by project type
 
-App: thiết bị thật với bản cài phát hành · Web/SaaS: staging, sau đó production smoke test · API: smoke test sau deploy với token thật có quyền tối thiểu · Thư viện: cài gói đã publish vào một dự án trống · CLI: chạy binary phát hành trên từng OS hỗ trợ · Site tĩnh: preview hoặc production URL · Data: chạy trên bản sao dữ liệu thật · Extension/bot: trình duyệt hoặc workspace thật. Checklist trong `references/qa-templates.md` §3 viết cho app; điều chỉnh theo bảng này.
+App: a real device with the release installer · Web/SaaS: staging, then a production smoke test · API: post-deploy smoke test with a real least-privilege token · Library: install the published package into an empty project · CLI: run the released binary on each supported OS · Static site: preview or production URL · Data: run on a copy of the real data · Extension/bot: a real browser or workspace. The checklist in `references/qa-templates.md` §3 is written for apps; adapt it using this table.

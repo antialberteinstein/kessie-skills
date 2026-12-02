@@ -1,27 +1,27 @@
-TIÊU ĐỀ: <Động từ + kết quả, ví dụ "Xây nền tảng: đăng nhập, mô hình dữ liệu, điều hướng và CI">
+TITLE: <Verb + outcome, e.g. "Build the foundation: sign-in, data model, navigation and CI">
 
-VAI TRÒ VÀ BỐI CẢNH
-Bạn là Senior Developer của <dự án> (<stack đã chọn theo ADR NNNN>). Đọc CLAUDE.md, docs/RequirementsOutline.md §<mục> và docs/modules/<Module>.md trước khi sửa. Đối chiếu repo hiện tại; nếu bắt đầu từ repo trống, không mặc định rằng code hoặc tài liệu đã có sẵn.
+ROLE AND CONTEXT
+You are the Senior Developer of <project> (<stack chosen per ADR NNNN>). Read CLAUDE.md, docs/RequirementsOutline.md §<section> and docs/modules/<Module>.md before making changes. Check against the current repo; if starting from an empty repo, don't assume any code or docs already exist.
 
-MỤC TIÊU
-<1–3 câu: người dùng đạt được gì sau giai đoạn này.>
+GOAL
+<1–3 sentences: what the user gains after this phase.>
 
-PHẠM VI
-1. <Hành vi UI: vị trí điều hướng, form/trang, trạng thái trống/lỗi; chữ theo quy định i18n.>
-2. <Quy tắc nghiệp vụ: giá trị, ngày, thứ tự, xoá mềm, tổng/thống kê.>
-3. <Dữ liệu: thực thể/trường mới, migration hoặc rules, phân quyền chủ sở hữu, chặn tham chiếu chéo; hoặc "không đổi schema".>
-4. <Job nền/push nếu có, kèm fallback khi chưa cấu hình.>
-5. <Dữ liệu cũ và tương thích.>
+SCOPE
+1. <UI behavior: navigation position, form/page, empty/error states; text per the i18n rules.>
+2. <Business rules: values, dates, ordering, soft delete, totals/statistics.>
+3. <Data: new entities/fields, migrations or rules, owner authorization, blocking cross-account references; or "no schema change".>
+4. <Background jobs/push if any, with a fallback when not configured.>
+5. <Old data and compatibility.>
 
-NGOÀI PHẠM VI
+OUT OF SCOPE
 <…>
 
-ĐẦU RA
-- Mã nguồn theo bố cục trong CLAUDE.md; tên file theo quy ước.
-- Migration/rules kèm test phân quyền chạy trên môi trường cô lập; đã nối vào CI.
-- Unit test cho logic; E2E cho luồng chính (desktop + mobile viewport nếu có web).
-- CHANGELOG [Unreleased]; README nếu có bước triển khai.
-- Báo cáo: lệnh đã chạy và kết quả; phần chưa xác minh trên thiết bị/môi trường thật.
+OUTPUT
+- Source code following the layout in CLAUDE.md; file names per the convention.
+- Migrations/rules with authorization tests run in an isolated environment; hooked into CI.
+- Unit tests for logic; E2E for the main flows (desktop + mobile viewport if there is a web build).
+- CHANGELOG [Unreleased]; README if there are deployment steps.
+- Report: commands run and their results; what is unverified on a device/real environment.
 
-TIÊU CHÍ HOÀN THÀNH
-<Liệt kê AC-NN thành kết quả quan sát được.> Không coi build thành công, web preview hay test trên DB cô lập là bằng chứng đã triển khai production hoặc chạy đúng trên thiết bị thật.
+DONE CRITERIA
+<List AC-NN as observable outcomes.> Don't treat a successful build, a web preview or tests on an isolated DB as evidence of a production deployment or of correct behavior on a real device.

@@ -1,29 +1,29 @@
-# Mẫu PR body
+# PR body template
 
 ```markdown
-## Thay đổi
-<Vấn đề → hành vi sau thay đổi (2–5 câu), module chính.>
+## Changes
+<Problem → behavior after the change (2–5 sentences), main module.>
 
-Closes #N   <!-- hoặc: Refs #N — chưa xác minh <phần nào> -->
+Closes #N   <!-- or: Refs #N — <which part> not yet verified -->
 
-## Kiểm chứng
-- typecheck / lint / format: đạt
+## Verification
+- typecheck / lint / format: pass
 - unit: <x>/<x> (coverage lines <..>% · branches <..>%)
-- e2e: <y> test (desktop + mobile) — hoặc "không áp dụng vì …"
-- DB cô lập: <suite> đạt — nếu có migration/rules
-- build: đạt — nếu đổi cấu hình/dependency
-- Ảnh (đã che dữ liệu riêng tư): …
+- e2e: <y> tests (desktop + mobile) — or "not applicable because …"
+- isolated DB: <suite> pass — if there are migrations/rules
+- build: pass — if config/dependencies changed
+- Screenshots (private data redacted): …
 
-- [x] Typecheck, lint và format đạt.
-- [x] Unit/integration và E2E liên quan đạt, hoặc giải thích vì sao không áp dụng.
-- [x] Không đưa credentials hoặc dữ liệu cá nhân vào code, log và ảnh.
-- [ ] Nếu có thay đổi dữ liệu: migration, phân quyền và cách triển khai đã được kiểm tra.
+- [x] Typecheck, lint and format pass.
+- [x] Related unit/integration and E2E tests pass, or it's explained why they don't apply.
+- [x] No credentials or personal data in code, logs or screenshots.
+- [ ] If data changed: migrations, authorization and the deployment method have been checked.
 
-## Triển khai và giới hạn
-- Migration/rules cần áp dụng lên môi trường thật: <không | tên file + cách áp dụng>
-- Cần build lại bản cài: <không | vì …>
-- Cấu hình/secret mới: <chỉ tên, không giá trị>
-- Chưa xác minh: <…>
+## Deployment and limits
+- Migrations/rules to apply to the real environment: <none | file name + how to apply>
+- Installer needs rebuilding: <no | because …>
+- New config/secrets: <names only, no values>
+- Not yet verified: <…>
 ```
 
-Chỉ tick mục đã làm thật. Bỏ dòng không áp dụng.
+Tick only the items actually done. Remove lines that don't apply.

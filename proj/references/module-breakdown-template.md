@@ -1,50 +1,50 @@
 # <Module> — Module breakdown
 
-> Phân rã chi tiết để triển khai và nghiệm thu. Đặc tả cuối cùng vẫn là `docs/RequirementsOutline.md` §<mục>.
+> Detailed breakdown for implementation and acceptance. The final spec is still `docs/RequirementsOutline.md` §<section>.
 
-## 1. Khả năng cần đạt
-- Người dùng có thể … (3–7 dòng, mỗi dòng kiểm chứng được)
+## 1. Capabilities to deliver
+- The user can … (3–7 lines, each verifiable)
 
-## 2. Người dùng và màn hình
-- Vị trí trong điều hướng; nút hoặc lối tắt mở tác vụ.
-- Thành phần: danh sách, thẻ (số dòng), form hoặc trang nhập, bộ lọc, tìm kiếm.
-- Trạng thái: trống, đang tải, lỗi, đang lưu; nhãn trợ năng.
+## 2. Users and screens
+- Place in the navigation; the button or shortcut that opens the task.
+- Components: list, cards (number of lines), form or input page, filters, search.
+- States: empty, loading, error, saving; accessibility labels.
 
-## 3. Luồng và trạng thái
-### 3.1. Thêm
+## 3. Flows and states
+### 3.1. Add
 1. …
-### 3.2. Sửa, xoá, quay lại
-- Bản nháp được giữ khi …; hủy xoá không mất dữ liệu; quay lại khi bàn phím mở chỉ ẩn bàn phím.
+### 3.2. Edit, delete, go back
+- The draft is kept when …; cancelling a delete loses no data; going back with the keyboard open only hides the keyboard.
 
-## 4. Quy tắc nghiệp vụ cố định
-- Giá trị: <đơn vị, kiểu, giới hạn>. Ngày: <định dạng, có cho phép tương lai không>.
-- Thứ tự: <khoá sắp xếp chính, phụ; thời điểm tạo do server gán và không đổi>.
-- Quan hệ: <xoá mềm, khôi phục, tham chiếu bản ghi khác, chặn xoá khi đang được tham chiếu>.
-- Tổng và thống kê: <tổng nào độc lập với bộ lọc>.
+## 4. Fixed business rules
+- Values: <unit, type, limits>. Dates: <format, whether future dates are allowed>.
+- Order: <primary and secondary sort keys; creation time set by the server and never changed>.
+- Relations: <soft delete, restore, references to other records, block deletion while referenced>.
+- Totals and statistics: <which totals are independent of filters>.
 
-## 5. Hợp đồng dữ liệu
-| Thực thể.trường | Kiểu | Ràng buộc | Ghi chú |
+## 5. Data contract
+| Entity.field | Type | Constraints | Notes |
 |---|---|---|---|
-| `<entity>.owner_id` | id | bắt buộc; phân quyền chủ sở hữu ở tầng dữ liệu | |
-| `<entity>.<ref>_id` | id | phải cùng chủ sở hữu | chặn tham chiếu chéo tài khoản |
-| `<entity>.created_at` | timestamp | server gán, không đổi khi sửa | |
+| `<entity>.owner_id` | id | required; owner authorization at the data layer | |
+| `<entity>.<ref>_id` | id | must have the same owner | blocks cross-account references |
+| `<entity>.created_at` | timestamp | set by the server, unchanged on edit | |
 
-- Migration hoặc thay đổi rules cần có: <…> · Validation phía client: <schema nào>.
+- Migrations or rule changes needed: <…> · Client-side validation: <which schema>.
 
-## 6. Nâng cấp và giới hạn
-- Dữ liệu cũ thiếu trường mới: <cách đọc, cách hiển thị>.
-- Giới hạn: <offline, realtime, …>.
+## 6. Upgrades and limits
+- Old data missing new fields: <how it's read, how it's displayed>.
+- Limits: <offline, realtime, …>.
 
-## 7. Tiêu chí nghiệm thu
-| Mã | Tình huống | Kết quả |
+## 7. Acceptance criteria
+| ID | Scenario | Result |
 |---|---|---|
-| AC-01 | Tài khoản mới | … |
-| AC-02 | Nhập sai / biên | Không lưu, giữ dữ liệu để sửa |
-| AC-03 | Thêm 3 bản ghi, reload, sửa bản đầu | Thứ tự đúng, sửa không đẩy bản cũ lên đầu |
-| AC-04 | Tài khoản khác truy cập | Backend từ chối đọc và ghi |
-| AC-05 | Lỗi mạng khi lưu | Không thành công giả, không ghi trùng, giữ bản nháp |
-| AC-06 | Native: quay lại, lịch, bàn phím (cần thiết bị) | … |
+| AC-01 | New account | … |
+| AC-02 | Invalid / boundary input | Not saved, data kept for editing |
+| AC-03 | Add 3 records, reload, edit the first | Correct order, editing doesn't push the old record to the top |
+| AC-04 | Another account tries to access | The backend denies reads and writes |
+| AC-05 | Network error while saving | No false success, no duplicate write, draft kept |
+| AC-06 | Native: back, calendar, keyboard (needs a device) | … |
 
-## 8. Bàn giao
-- Code, migration hoặc rules kèm test phân quyền, unit test, E2E, tài liệu triển khai nếu có.
-- Ghi rõ đã kiểm tra gì và phần chưa xác minh trên môi trường thật.
+## 8. Handover
+- Code, migrations or rules with authorization tests, unit tests, E2E, deployment docs if any.
+- State clearly what was checked and what is unverified in the real environment.

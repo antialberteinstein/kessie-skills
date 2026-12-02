@@ -1,56 +1,56 @@
-# Từ ý tưởng tới đặc tả kiểm chứng được
+# From idea to a verifiable spec
 
-## Cấu trúc tài liệu 3 tầng
+## 3-tier document structure
 
-| Tầng | File | Vai trò |
+| Tier | File | Role |
 |---|---|---|
-| 1 | `docs/RequirementsOutline.md` | Hành vi sản phẩm đã chốt. **Thắng khi có mâu thuẫn.** Khung có sẵn trong `templates/docs/` |
-| 2 | `docs/modules/<Module>.md` | Phân rã từng module: màn hình, luồng, quy tắc, dữ liệu, AC. Mẫu: `references/module-breakdown-template.md` |
-| 3 | `prompts/NN-*.txt` và issue | Giao việc theo giai đoạn (`/kessie-skills:proj kickoff` › agent-setup) và theo PR (`/kessie-skills:proj status`) |
+| 1 | `docs/RequirementsOutline.md` | Decided product behavior. **Wins when there is a conflict.** Skeleton in `templates/docs/` |
+| 2 | `docs/modules/<Module>.md` | Per-module breakdown: screens, flows, rules, data, AC. Template: `references/module-breakdown-template.md` |
+| 3 | `prompts/NN-*.txt` and issues | Work assignment per phase (`/kessie-skills:proj kickoff` › agent-setup) and per PR (`/kessie-skills:proj status`) |
 
-## 1. Idea brief (giai đoạn 0)
+## 1. Idea brief (phase 0)
 
-Hỏi **từng câu một**, mỗi câu kèm một đề xuất mặc định để người dùng chỉ cần gật hoặc sửa:
+Ask **one question at a time**, each with a default proposal so the user only has to nod or adjust:
 
-1. Ai dùng, trong tình huống nào, đang giải quyết bằng cách gì?
-2. Ba việc quan trọng nhất người dùng phải làm được ở v1?
-3. Nền tảng: mobile, web hay cả hai? Có cần offline, đa thiết bị, đa người dùng chung dữ liệu không?
-4. Dữ liệu nhạy cảm (tài chính, sức khoẻ, vị trí)? Kéo theo yêu cầu bảo mật nào?
-5. Ngoài phạm vi v1 là gì? (Đây là câu quan trọng nhất để chặn phình phạm vi.)
-6. Ngôn ngữ giao diện và tài liệu? Đơn vị tiền, múi giờ, định dạng ngày?
+1. Who uses it, in what situation, and how do they handle it today?
+2. The three most important things the user must be able to do in v1?
+3. Platforms: mobile, web or both? Is offline, multi-device, or multiple users sharing data needed?
+4. Sensitive data (financial, health, location)? What security requirements follow?
+5. What is out of scope for v1? (This is the most important question for stopping scope creep.)
+6. Language of the UI and docs? Currency, time zone, date format?
 
-Đầu ra là mẫu `references/idea-brief-template.md`, tối đa 1 trang, người dùng duyệt xong mới viết đặc tả.
+The output follows `references/idea-brief-template.md`, at most 1 page, and the spec is written only after the user approves it.
 
 ## 2. Requirements Outline
 
-- Mỗi module là một mục, mô tả **hành vi quan sát được**, không mô tả cách cài đặt.
-- Có mục "Điều hướng và giao diện" sớm (cấu trúc tab hoặc menu), vì quyết định này ảnh hưởng mọi module.
-- Có mục "Dữ liệu và quyền": ai sở hữu bản ghi, xoá mềm hay xoá cứng, có dữ liệu mẫu cho tài khoản mới không.
-- Mục "Giới hạn hiện tại" là danh sách ứng viên cho roadmap.
+- Each module is a section describing **observable behavior**, not the implementation.
+- Have a "Navigation and UI" section early (tab or menu structure), because that decision affects every module.
+- Have a "Data and permissions" section: who owns records, soft or hard delete, whether new accounts get sample data.
+- The "Current limitations" section is the list of roadmap candidates.
 
-## 3. Module breakdown và tiêu chí nghiệm thu
+## 3. Module breakdown and acceptance criteria
 
-- Theo `references/module-breakdown-template.md` (8 mục: khả năng, màn hình, luồng, quy tắc cố định, hợp đồng dữ liệu, nâng cấp và giới hạn, AC, bàn giao).
-- **Quy tắc nghiệp vụ cố định** phải viết thành câu kiểm chứng được. Ví dụ: "tiền là số nguyên, dương, tối đa X", "ngày không được ở tương lai", "sắp xếp: ngày giảm dần, cùng ngày thì thời điểm tạo giảm dần; thời điểm tạo do server gán và không đổi khi sửa".
-- Bảng AC: `| AC-NN | Tình huống | Kết quả |`. Đánh số tăng tiếp, không đánh lại. Mỗi AC dùng được làm test. Luôn có các nhóm sau **nếu áp dụng**, cộng thêm nhóm AC bắt buộc của loại dự án trong `references/project-types.md`:
-  - trạng thái trống, nhập sai hoặc biên, hủy thao tác không mất dữ liệu;
-  - reload hoặc mở lại app giữ dữ liệu và thứ tự;
-  - **tài khoản khác bị backend từ chối** đọc và ghi;
-  - hành vi native hoặc thiết bị (Back, bàn phím, quyền) nếu có UI nhập liệu, đánh dấu "cần thiết bị";
-  - lỗi mạng hoặc lỗi server không gây "thành công giả" hay ghi trùng.
+- Follows `references/module-breakdown-template.md` (8 sections: capabilities, screens, flows, fixed rules, data contract, upgrades and limits, AC, handover).
+- **Fixed business rules** must be written as verifiable sentences. Examples: "money is a positive integer, at most X", "dates can't be in the future", "sort: date descending, same date by creation time descending; creation time is set by the server and doesn't change on edit".
+- AC table: `| AC-NN | Scenario | Result |`. Keep numbering upward, never renumber. Every AC can be used as a test. Always include these groups **where applicable**, plus the required AC groups for the project type in `references/project-types.md`:
+  - empty state, invalid or boundary input, cancelling an action loses no data;
+  - reloading or reopening the app keeps data and order;
+  - **other accounts are denied by the backend** for reads and writes;
+  - native or device behavior (Back, keyboard, permissions) if there is input UI, marked "needs a device";
+  - network or server errors cause no "false success" and no duplicate writes.
 
-## 4. Khi yêu cầu thay đổi
+## 4. When requirements change
 
-1. Sửa RequirementsOutline trước, rồi module breakdown (thêm hoặc sửa AC, không xoá lịch sử nếu hành vi cũ còn có giá trị tham khảo).
-2. Prompt cũ giữ nguyên làm lịch sử. Hành vi mới đi vào prompt hoặc issue mới.
-3. Ghi trong PR tài liệu: AC nào thêm hoặc đổi, ảnh hưởng tới dữ liệu cũ.
+1. Edit RequirementsOutline first, then the module breakdown (add or edit AC; don't delete history if the old behavior is still worth referencing).
+2. Old prompts stay as history. New behavior goes into a new prompt or issue.
+3. State in the docs PR: which AC were added or changed, and the impact on existing data.
 
-## Kiểm tra chất lượng
+## Quality check
 
-- [ ] Không có câu mơ hồ kiểu "nhanh", "dễ dùng", "hợp lý" mà không có tiêu chí đo được.
-- [ ] Mọi chữ hiển thị có quy định ngôn ngữ (đa ngôn ngữ nếu có).
-- [ ] Nêu rõ thay đổi dữ liệu (bảng, trường mới) hoặc ghi "không đổi schema".
-- [ ] Thuật ngữ thống nhất giữa các tài liệu (lập bảng thuật ngữ nếu có từ 10 từ chuyên môn trở lên).
-- [ ] Người dùng đã duyệt. Đặc tả là quyết định của người dùng, agent không tự chốt.
+- [ ] No vague statements like "fast", "easy to use", "reasonable" without a measurable criterion.
+- [ ] Every displayed string has a language rule (multilingual if applicable).
+- [ ] Data changes (new tables, fields) are stated, or "no schema change" is written.
+- [ ] Terminology is consistent across documents (make a glossary if there are 10 or more domain terms).
+- [ ] The user has approved it. The spec is the user's decision; the agent never decides on its own.
 
-Skill bên ngoài phù hợp: `spec-driven-development`, `idea-refine` (addyosmani); `to-spec`, `grill-me` (mattpocock); `feature-forge` (Jeffallan, EARS + AC).
+Suitable external skills: `spec-driven-development`, `idea-refine` (addyosmani); `to-spec`, `grill-me` (mattpocock); `feature-forge` (Jeffallan, EARS + AC).

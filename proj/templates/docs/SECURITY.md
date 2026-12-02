@@ -1,16 +1,16 @@
 # Security notes — {{PROJECT_NAME}}
 
-## Biện pháp đã triển khai
-- Xác thực: TODO (nhà cung cấp, nơi lưu token trên client — keychain/secure storage, không localStorage cho token dài hạn).
-- Phân quyền: TODO (RLS/rules/middleware). Mọi dữ liệu người dùng bị giới hạn theo chủ sở hữu; tham chiếu chéo tài khoản bị chặn ở tầng dữ liệu.
-- Kiểm tra đầu vào: TODO (schema ở client + ràng buộc ở DB).
-- Lỗi: chỉ hiển thị thông báo đã map theo mã; không hiển thị/log payload server, token, credentials.
-- Secret: chỉ biến public trong client; secret nằm ở server/vault/CI secrets.
-- Log: không log dữ liệu cá nhân hoặc tài chính.
+## Measures in place
+- Authentication: TODO (provider, where the client stores tokens — keychain/secure storage, no localStorage for long-lived tokens).
+- Authorization: TODO (RLS/rules/middleware). All user data is restricted by owner; cross-account references are blocked at the data layer.
+- Input validation: TODO (schema in the client + constraints in the DB).
+- Errors: only messages mapped from codes are shown; server payloads, tokens and credentials are never shown or logged.
+- Secrets: only public variables in the client; secrets live on the server/vault/CI secrets.
+- Logs: no personal or financial data is logged.
 
 ## Dependency audit
-- Lệnh: TODO (npm audit --omit=dev / pip-audit / cargo audit …). Ngày chạy gần nhất: TODO, kết quả: TODO.
-- Cảnh báo đã biết và lý do chấp nhận tạm thời: TODO. Không dùng "fix --force" làm hạ cấp framework.
+- Command: TODO (npm audit --omit=dev / pip-audit / cargo audit …). Last run: TODO, result: TODO.
+- Known warnings and the reason for temporarily accepting them: TODO. Never use "fix --force" if it downgrades the framework.
 
-## Giới hạn vận hành
-- TODO: những gì CHƯA được kiểm toán/xác minh (ví dụ rate limit, SMTP, cấu hình production).
+## Operational limits
+- TODO: what has NOT been audited/verified (e.g. rate limits, SMTP, production config).

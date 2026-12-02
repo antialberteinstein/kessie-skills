@@ -1,35 +1,35 @@
-# Ma trận chọn stack và các bộ tham khảo
+# Stack selection matrix and reference stacks
 
-## Ma trận chấm điểm (1–5, nhân trọng số)
+## Scoring matrix (1–5, multiplied by weight)
 
-| Tiêu chí | Trọng số | Phương án A | Phương án B | Phương án C |
+| Criterion | Weight | Option A | Option B | Option C |
 |---|---:|---:|---:|---:|
-| Khớp nền tảng đích | 3 | | | |
-| Phân quyền dữ liệu mạnh, kiểm thử được | 3 | | | |
-| Chi phí ở quy mô dự kiến (gói miễn phí?) | 2 | | | |
-| Kỹ năng sẵn có của người dùng | 2 | | | |
-| Mức phụ thuộc nhà cung cấp / khả năng rời đi | 2 | | | |
-| Công cụ kiểm thử cục bộ (DB cô lập, emulator) | 2 | | | |
-| Hệ sinh thái và tài liệu, skill có sẵn cho agent | 1 | | | |
-| **Tổng** | | | | |
+| Fits the target platforms | 3 | | | |
+| Strong, testable data authorization | 3 | | | |
+| Cost at the expected scale (free tier?) | 2 | | | |
+| The user's existing skills | 2 | | | |
+| Vendor lock-in / ability to leave | 2 | | | |
+| Local testing tools (isolated DB, emulator) | 2 | | | |
+| Ecosystem and docs, skills available for the agent | 1 | | | |
+| **Total** | | | | |
 
-Điểm chỉ để hỗ trợ trao đổi. Quyết định cuối cùng ghi ở ADR, kèm lý do bằng lời.
+Scores only support the discussion. The final decision goes in the ADR, with the reasoning in words.
 
-## Các bộ stack tham khảo cho app cá nhân (không phải khuyến nghị cố định)
+## Reference stacks for personal apps (not fixed recommendations)
 
-| Bộ | Phù hợp khi | Phân quyền dữ liệu | Lưu ý |
+| Stack | Fits when | Data authorization | Notes |
 |---|---|---|---|
-| React Native/Expo + Supabase (Postgres, RLS, Storage, Edge Functions) | Mobile đa nền tảng, dữ liệu quan hệ, muốn SQL và test DB cô lập | RLS `owner = auth.uid()`, FK ghép `(owner_id, ref_id)` chặn tham chiếu chéo | Remote push cần dev build; quyết định sớm cách áp dụng migration |
-| Flutter + Firebase (Auth, Firestore, Functions, FCM) | Mobile, dữ liệu dạng tài liệu, cần push và offline sẵn có | Security Rules theo `request.auth.uid`, test bằng emulator | Truy vấn tổng hợp hạn chế; Functions cần gói Blaze |
-| Next.js/Remix + Postgres (Neon/Supabase) + ORM | Web trước, có server action | Middleware + RLS hoặc kiểm tra owner trong mọi truy vấn | Logic nằm ở server, test API thay cho test RLS |
-| Native (SwiftUI/Kotlin) + CloudKit/Room | Một nền tảng, cần trải nghiệm native sâu | Do nền tảng quản lý | Hai codebase nếu sau này cần nền tảng thứ hai |
-| Backend riêng (FastAPI/NestJS/Go) + Postgres | Logic server nhiều, tích hợp bên thứ ba, thanh toán | Middleware authz + ràng buộc DB + test API | Tự lo deploy, giám sát, bảo mật hạ tầng |
+| React Native/Expo + Supabase (Postgres, RLS, Storage, Edge Functions) | Cross-platform mobile, relational data, you want SQL and isolated DB tests | RLS `owner = auth.uid()`, composite FK `(owner_id, ref_id)` blocks cross-account references | Remote push needs a dev build; decide early how migrations are applied |
+| Flutter + Firebase (Auth, Firestore, Functions, FCM) | Mobile, document-style data, push and offline needed out of the box | Security Rules on `request.auth.uid`, tested with the emulator | Limited aggregate queries; Functions need the Blaze plan |
+| Next.js/Remix + Postgres (Neon/Supabase) + ORM | Web first, with server actions | Middleware + RLS or an owner check in every query | Logic lives on the server; API tests instead of RLS tests |
+| Native (SwiftUI/Kotlin) + CloudKit/Room | One platform, deep native experience needed | Managed by the platform | Two codebases if a second platform is needed later |
+| Custom backend (FastAPI/NestJS/Go) + Postgres | Lots of server logic, third-party integrations, payments | Authz middleware + DB constraints + API tests | You handle deploy, monitoring and infrastructure security yourself |
 
-## Câu hỏi kiểm tra nhanh trước khi chấp nhận
+## Quick check before accepting
 
-- [ ] Có đúng **một** nguồn danh tính không?
-- [ ] Mọi dữ liệu người dùng có phân quyền ở tầng dữ liệu hoặc server (không chỉ ở client)?
-- [ ] Có cách chạy test phân quyền **cục bộ, cô lập** (DB container, emulator)?
-- [ ] Biến public là gì và secret nằm ở đâu?
-- [ ] Dịch vụ tùy chọn (push, analytics) thiếu cấu hình thì app vẫn chạy được không?
-- [ ] Chi phí khi có 10 lần số người dùng dự kiến?
+- [ ] Is there exactly **one** identity source?
+- [ ] Is all user data authorized at the data layer or server (not only in the client)?
+- [ ] Is there a way to run authorization tests **locally, in isolation** (DB container, emulator)?
+- [ ] What are the public variables, and where do the secrets live?
+- [ ] Does the app still run if optional services (push, analytics) aren't configured?
+- [ ] What is the cost at 10× the expected number of users?

@@ -1,55 +1,55 @@
-# Quyết định kiến trúc và ADR
+# Architecture decisions and ADRs
 
-Nguyên tắc: **agent đề xuất, người dùng quyết định, ADR ghi lại.** Quyết định đã "Chấp nhận" chỉ mở lại khi người dùng yêu cầu hoặc khi điều kiện xem xét lại trong ADR xảy ra.
+Principle: **the agent proposes, the user decides, the ADR records it.** An "Accepted" decision is reopened only when the user asks or when the ADR's review condition occurs.
 
-## 1. Thu thập ràng buộc (từ idea brief)
+## 1. Gather constraints (from the idea brief)
 
-Nền tảng đích · số người dùng và có chia sẻ dữ liệu không · offline/realtime · dữ liệu nhạy cảm · ngân sách (gói miễn phí?) · kỹ năng sẵn có của người dùng · thời gian · có cần job nền hoặc push không · phân phối (store, APK/TestFlight nội bộ, web).
+Target platforms · number of users and whether data is shared · offline/realtime · sensitive data · budget (free tier?) · the user's existing skills · timeline · whether background jobs or push are needed · distribution (stores, internal APK/TestFlight, web).
 
-## 2. Các quyết định cần có (mỗi quyết định một ADR)
+## 2. Decisions needed (one ADR each)
 
-| # | Quyết định | Câu hỏi then chốt |
+| # | Decision | Key question |
 |---|---|---|
-| 1 | Nền tảng và framework client | Một codebase cho nhiều nền tảng? Có cần native API sâu không? |
-| 2 | Backend: BaaS hay backend riêng | Có logic phải chạy ở server (bí mật, tổng hợp nhiều người dùng, thanh toán) không? Nếu không, BaaS + phân quyền ở tầng dữ liệu thường đủ |
-| 3 | Định danh và Auth | Nhà cung cấp nào giữ danh tính? **Một nguồn danh tính duy nhất** (trộn hai hệ thống Auth sẽ cần claim tuỳ chỉnh, admin code và gói trả phí) |
-| 4 | Mô hình phân quyền dữ liệu | RLS / security rules / middleware; cách chặn tham chiếu chéo tài khoản; ai được gọi hàm đặc quyền |
-| 5 | Nơi đặt logic nghiệp vụ và validation | Client (schema dùng chung) với DB giữ toàn vẹn, hay server làm nguồn sự thật? |
-| 6 | Job nền, push, lịch | Cron hoặc edge function; push provider; fallback khi thiếu cấu hình |
-| 7 | Phân phối và phiên bản | Store hay nội bộ; ai quản lý build number; cập nhật OTA không? |
-| 8 | Chiến lược kiểm thử | Unit / E2E (backend giả lập) / DB cô lập / thiết bị thật: công cụ cho từng lớp |
+| 1 | Platforms and client framework | One codebase for several platforms? Is deep native API access needed? |
+| 2 | Backend: BaaS or custom backend | Is there logic that must run on a server (secrets, aggregating across users, payments)? If not, BaaS + data-layer authorization is usually enough |
+| 3 | Identity and auth | Which provider holds identity? **A single identity source** (mixing two auth systems requires custom claims, admin code and a paid plan) |
+| 4 | Data authorization model | RLS / security rules / middleware; how cross-account references are blocked; who may call privileged functions |
+| 5 | Where business logic and validation live | Client (shared schema) with the DB enforcing integrity, or the server as the source of truth? |
+| 6 | Background jobs, push, scheduling | Cron or edge functions; push provider; fallback when config is missing |
+| 7 | Distribution and versioning | Store or internal; who manages the build number; OTA updates? |
+| 8 | Testing strategy | Unit / E2E (simulated backend) / isolated DB / real device: tools for each layer |
 
-Mẫu ma trận và các bộ stack tham khảo: `references/stack-options.md`. Mẫu ADR: `templates/docs/decisions/README.md`.
+Matrix template and reference stacks: `references/stack-options.md`. ADR template: `templates/docs/decisions/README.md`.
 
-## 3. Cách trình bày lựa chọn cho người dùng
+## 3. How to present choices to the user
 
-- Tối đa 2–3 phương án thực sự khả thi. **Nêu một khuyến nghị** kèm lý do, không liệt kê dàn trải.
-- Mỗi phương án có: ưu, nhược, chi phí và mức phụ thuộc nhà cung cấp, rủi ro với ràng buộc của dự án, và "điều gì khiến ta phải đổi sau này".
-- Khi một phương án cần bước trả phí hoặc cần đặt secret quản trị ở nơi khác, nói rõ ngay.
+- At most 2–3 genuinely viable options. **State one recommendation** with the reason; don't spread out a long list.
+- Each option has: pros, cons, cost and vendor lock-in, risk against the project's constraints, and "what would force us to change later".
+- When an option needs a paid step or requires putting an admin secret somewhere else, say so up front.
 
-## 4. Ghi ADR
+## 4. Writing ADRs
 
-- `docs/decisions/NNNN-slug.md`, trạng thái `Đề xuất` → `Chấp nhận` (sau khi người dùng đồng ý) hoặc `Bị loại`.
-- **Phương án bị loại cũng ghi ADR** ngắn kèm lý do. Đây là cách duy nhất để agent về sau không đề xuất lại.
-- Tóm tắt các quyết định "Chấp nhận" vào mục "Kiến trúc (đã quyết định)" của `CLAUDE.md` (`/kessie-skills:proj kickoff` › agent-setup), mỗi dòng có link ADR.
-- Có thể lưu vào memory của agent: "quyết định X ngày Y, lý do Z, đừng đề xuất lại W".
+- `docs/decisions/NNNN-slug.md`, status `Proposed` → `Accepted` (after the user agrees) or `Rejected`.
+- **Rejected options get a short ADR too**, with the reason. This is the only way to stop the agent from proposing them again later.
+- Summarize the "Accepted" decisions in the "Architecture (decided)" section of `CLAUDE.md` (`/kessie-skills:proj kickoff` › agent-setup), one line each with an ADR link.
+- You may save to the agent's memory: "decided X on date Y, reason Z, don't propose W again".
 
-## 5. Đánh giá lại một quyết định
+## 5. Re-evaluating a decision
 
-Khi người dùng muốn đổi (ví dụ chuyển Auth sang nhà cung cấp khác):
+When the user wants to change one (e.g. moving auth to another provider):
 
-1. Đọc ADR gốc và điều kiện xem xét lại.
-2. Làm spike nhỏ hoặc đọc tài liệu chính thức: liệt kê **mọi** bước cần thiết (claim, quyền admin, gói trả phí, migration dữ liệu người dùng, ảnh hưởng tới phân quyền).
-3. Trình bày chi phí chuyển đổi so với lợi ích. Người dùng quyết định.
-4. Ghi kết quả: ADR mới "Thay thế NNNN" hoặc ADR "Bị loại". Code thử nghiệm của phương án bị loại phải được xoá (không để file test hay nhánh mồ côi).
+1. Read the original ADR and its review condition.
+2. Do a small spike or read the official docs: list **every** required step (claims, admin rights, paid plan, migrating user data, impact on authorization).
+3. Present the switching cost against the benefit. The user decides.
+4. Record the outcome: a new ADR "Supersedes NNNN" or a "Rejected" ADR. Experimental code for the rejected option must be deleted (no orphaned test files or branches).
 
-## Chống mẫu
+## Anti-patterns
 
-- Chọn stack theo xu hướng mà không đối chiếu ràng buộc.
-- Đặt secret quản trị trong client vì tiện.
-- Phân quyền chỉ ở client.
-- Hai nguồn danh tính.
-- Không có fallback khi dịch vụ tùy chọn (push) chưa cấu hình.
-- Kiến trúc "phòng khi cần" (microservices, queue) cho app một người dùng.
+- Choosing a stack by trend without checking it against the constraints.
+- Putting admin secrets in the client for convenience.
+- Client-only authorization.
+- Two identity sources.
+- No fallback when an optional service (push) isn't configured.
+- "Just in case" architecture (microservices, queues) for a single-user app.
 
-Skill bên ngoài: `architecture-designer` (Jeffallan), `senior-architect` (alirezarezvani), `documentation-and-adrs` (addyosmani), plugin `c4-architecture` (wshobson).
+External skills: `architecture-designer` (Jeffallan), `senior-architect` (alirezarezvani), `documentation-and-adrs` (addyosmani), plugin `c4-architecture` (wshobson).

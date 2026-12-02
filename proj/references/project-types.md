@@ -1,34 +1,34 @@
-# Loại dự án và cách điều chỉnh quy trình
+# Project types and how the workflow adapts
 
-Một dự án có thể thuộc nhiều loại (ví dụ app mobile + API riêng). Gộp yêu cầu của các loại liên quan. Ghi loại dự án vào idea brief và CLAUDE.md.
+A project can be several types at once (e.g. a mobile app + its own API). Combine the requirements of the relevant types. Record the project type in the idea brief and CLAUDE.md.
 
-## Bảng tổng hợp
+## Summary table
 
-| Loại | Đặc tả (giai đoạn 1) | Quyết định kiến trúc trọng tâm | AC bắt buộc (ngoài AC chức năng) | Lớp kiểm thử chính | Kênh phát hành |
+| Type | Spec (phase 1) | Key architecture decisions | Required AC (beyond functional AC) | Main test layers | Release channel |
 |---|---|---|---|---|---|
-| **A. App có dữ liệu người dùng** (mobile/desktop, một người sở hữu dữ liệu) | Đầy đủ: RequirementsOutline + module breakdown | Client framework, BaaS hay backend riêng, Auth, phân quyền theo chủ sở hữu, push/job nền | Trống · nhập sai · reload giữ dữ liệu · **tài khoản khác bị từ chối** · lỗi mạng không thành công giả · native (Back, bàn phím, quyền) | Unit · E2E (mock backend) · DB/emulator cô lập · **thiết bị thật** | Bản cài (APK/IPA/desktop) + checksum, hoặc store |
-| **B. Web app / SaaS nhiều người dùng** (team, tổ chức) | Đầy đủ + mô hình vai trò (owner/admin/member) | Mô hình tenant (cột `org_id` + membership), phân quyền theo vai trò, môi trường staging/prod, billing (nếu có) | Như A + **người ngoài tổ chức bị từ chối** · đúng quyền theo từng vai trò · mời/rời tổ chức · dữ liệu không rò giữa tenant | Unit · E2E · test phân quyền theo vai trò · smoke test trên staging | Deploy (preview → staging → production), có rollback |
-| **C. API / service** | RequirementsOutline rút gọn + **hợp đồng API** (OpenAPI/GraphQL schema) | Framework, DB, authn/authz middleware, versioning API, deploy, quan sát (log/metrics) | 401 thiếu token · 403/404 khi truy cập tài nguyên người khác · 422 dữ liệu sai · idempotency cho thao tác ghi · giới hạn tốc độ | Unit · test API/contract · DB cô lập · smoke test sau deploy | Deploy hoặc image container; changelog API; deprecation policy |
-| **D. Thư viện / SDK / package** | **API công khai** + ví dụ sử dụng; không cần module breakdown kiểu UI | Ngôn ngữ và runtime hỗ trợ, phạm vi API công khai, dependency tối thiểu, chính sách semver | Ví dụ trong README chạy được · đầu vào sai báo lỗi rõ · không phá vỡ API giữa minor · chạy trên mọi runtime được hỗ trợ | Unit · test ma trận runtime · kiểm tra kiểu và API công khai · doc test | Publish lên registry (npm/PyPI/crates/pub) có provenance; tag + Release |
-| **E. CLI** | Danh sách lệnh, cờ, ví dụ; mã thoát | Ngôn ngữ, phân phối (binary, npm -g, brew, pipx), cấu hình (file/env) | `--help` đúng · mã thoát đúng · stdout là dữ liệu, stderr là thông báo · không hỏi khi không có TTY · chạy được trên các OS hỗ trợ | Unit · **golden test** (so khớp output) · test ma trận OS | Binary theo OS + checksum, hoặc publish package; công thức brew (tùy chọn) |
-| **F. Site tĩnh / landing / docs** | Rút gọn: danh sách trang, nội dung, mục tiêu SEO; không cần ADR backend | Generator, hosting, form hoặc analytics (quyền riêng tư) | Không link hỏng · a11y cơ bản · hiển thị đúng trên mobile · meta/OG đúng | Build · kiểm tra link · Lighthouse/a11y · preview deploy | Deploy hosting tĩnh (preview cho mỗi PR) |
-| **G. Data / automation / script** | Đầu vào, đầu ra, lịch chạy, nguồn dữ liệu | Runtime, lịch (cron/CI), nơi lưu dữ liệu, secret | Chạy lại cho cùng kết quả (idempotent) · dry-run · dữ liệu sai bị từ chối có log · không lộ dữ liệu thật trong log | Unit · test với dữ liệu mẫu nhỏ · chạy thử trên bản sao dữ liệu | Job đã lên lịch, hoặc package; hướng dẫn chạy |
-| **H. Extension / bot / tích hợp** | Quyền cần xin, sự kiện, luồng tương tác | API nền tảng (Chrome, Slack, Discord, Telegram…), lưu token, webhook | Chỉ xin quyền tối thiểu · token không lộ · xử lý giới hạn tốc độ · webhook xác thực chữ ký | Unit · test với mock API nền tảng · thử trên workspace hoặc trình duyệt thật | Store của nền tảng (cần review), hoặc tự host |
+| **A. App with user data** (mobile/desktop, one person owns the data) | Full: RequirementsOutline + module breakdown | Client framework, BaaS or custom backend, auth, owner-based authorization, push/background jobs | Empty · invalid input · reload keeps data · **other accounts are denied** · network errors don't fake success · native (Back, keyboard, permissions) | Unit · E2E (mock backend) · isolated DB/emulator · **real device** | Installer (APK/IPA/desktop) + checksum, or store |
+| **B. Multi-user web app / SaaS** (teams, organizations) | Full + role model (owner/admin/member) | Tenant model (`org_id` column + membership), role-based authorization, staging/prod environments, billing (if any) | As A + **outsiders are denied** · correct permissions per role · invite/leave organization · no data leaks between tenants | Unit · E2E · role-based authorization tests · staging smoke test | Deploy (preview → staging → production), with rollback |
+| **C. API / service** | Shortened RequirementsOutline + **API contract** (OpenAPI/GraphQL schema) | Framework, DB, authn/authz middleware, API versioning, deploy, observability (logs/metrics) | 401 without token · 403/404 when accessing others' resources · 422 invalid data · idempotency for writes · rate limiting | Unit · API/contract tests · isolated DB · post-deploy smoke test | Deploy or container image; API changelog; deprecation policy |
+| **D. Library / SDK / package** | **Public API** + usage examples; no UI-style module breakdown | Supported languages and runtimes, public API surface, minimal dependencies, semver policy | README examples run · invalid input gives clear errors · no API breaks between minors · runs on every supported runtime | Unit · runtime matrix tests · type and public API checks · doc tests | Publish to a registry (npm/PyPI/crates/pub) with provenance; tag + Release |
+| **E. CLI** | List of commands, flags, examples; exit codes | Language, distribution (binary, npm -g, brew, pipx), configuration (file/env) | Correct `--help` · correct exit codes · stdout is data, stderr is messages · no prompts without a TTY · runs on supported OSes | Unit · **golden tests** (output matching) · OS matrix tests | Per-OS binaries + checksum, or a published package; brew formula (optional) |
+| **F. Static site / landing / docs** | Shortened: page list, content, SEO goals; no backend ADR needed | Generator, hosting, forms or analytics (privacy) | No broken links · basic a11y · renders correctly on mobile · correct meta/OG | Build · link check · Lighthouse/a11y · preview deploy | Static hosting deploy (preview for each PR) |
+| **G. Data / automation / script** | Inputs, outputs, schedule, data sources | Runtime, scheduling (cron/CI), data storage, secrets | Re-running gives the same result (idempotent) · dry run · invalid data rejected with a log · no real data exposed in logs | Unit · tests with small sample data · trial runs on a data copy | Scheduled job, or package; run instructions |
+| **H. Extension / bot / integration** | Permissions to request, events, interaction flows | Platform API (Chrome, Slack, Discord, Telegram…), token storage, webhooks | Request minimal permissions only · tokens never exposed · handle rate limits · webhooks verify signatures | Unit · tests against a mocked platform API · trial in a real workspace or browser | Platform store (review required), or self-hosted |
 
-## Giai đoạn nào rút gọn được
+## Which phases can be shortened
 
-| Loại | Bỏ hoặc rút gọn |
+| Type | Drop or shorten |
 |---|---|
-| D, E | Không có phân quyền dữ liệu, không có checklist thiết bị; `build` › frontend chỉ dùng nếu có UI |
-| F | Không có ADR backend hay phân quyền; đặc tả có thể chỉ 1 trang; milestone có thể chỉ một |
-| G | Không có E2E UI; thay bằng chạy thử trên bản sao dữ liệu |
-| C | Không có frontend; "thiết bị thật" thay bằng smoke test sau deploy |
+| D, E | No data authorization, no device checklist; `build` › frontend only if there is a UI |
+| F | No backend or authorization ADR; the spec can be a single page; there may be only one milestone |
+| G | No UI E2E; replaced by trial runs on a data copy |
+| C | No frontend; "real device" is replaced by a post-deploy smoke test |
 
-**Không bao giờ bỏ:** idea brief (kể cả nửa trang), ADR stack, CLAUDE.md, CI, CHANGELOG, quy trình issue → PR, báo cáo bằng chứng có phần chưa xác minh.
+**Never drop:** the idea brief (even half a page), the stack ADR, CLAUDE.md, CI, CHANGELOG, the issue → PR process, evidence reports that include what is unverified.
 
-## Câu hỏi để xác định loại
+## Questions to identify the type
 
-1. Có giao diện người dùng không (app, web, CLI, không có)?
-2. Ai sở hữu dữ liệu: một người, một nhóm, hay không có dữ liệu người dùng?
-3. Sản phẩm được **dùng** (app, site), được **gọi** (API, bot), hay được **cài vào code khác** (thư viện)?
-4. Phát hành bằng cách nào: bản cài, deploy, publish lên registry, hay lịch chạy?
+1. Is there a user interface (app, web, CLI, none)?
+2. Who owns the data: one person, a group, or is there no user data?
+3. Is the product **used** (app, site), **called** (API, bot), or **installed into other code** (library)?
+4. How is it released: installer, deploy, publish to a registry, or a schedule?

@@ -1,46 +1,46 @@
-# Mẫu QA
+# QA templates
 
-## 1. Kế hoạch kiểm thử theo AC
+## 1. Test plan by AC
 
-| AC | Lớp | Test (file › tên) | Cần thiết bị/môi trường thật? |
+| AC | Layer | Test (file › name) | Needs a device/real environment? |
 |---|---|---|---|
-| AC-01 | E2E | e2e/<module>.spec › "…" | Không |
-| AC-04 | DB cô lập | db-tests/<suite> | Không |
-| AC-06 | Thiết bị | checklist §… | **Có** |
+| AC-01 | E2E | e2e/<module>.spec › "…" | No |
+| AC-04 | Isolated DB | db-tests/<suite> | No |
+| AC-06 | Device | checklist §… | **Yes** |
 
-## 2. Báo cáo bằng chứng
+## 2. Evidence report
 
 ```markdown
-### Kiểm chứng <tính năng/issue> — YYYY-MM-DD
-| AC | Bằng chứng | Kết quả |
-|----|------------|---------|
-| AC-01 | e2e … (desktop + mobile) | Đạt |
-| AC-04 | DB cô lập: suite … | Đạt (cô lập) |
-| AC-06 | — | Chưa xác minh: cần thiết bị |
+### Verification of <feature/issue> — YYYY-MM-DD
+| AC | Evidence | Result |
+|----|----------|--------|
+| AC-01 | e2e … (desktop + mobile) | Pass |
+| AC-04 | Isolated DB: suite … | Pass (isolated) |
+| AC-06 | — | Unverified: needs a device |
 
-Lệnh: typecheck/lint/format đạt · unit <n>/<n> (lines <..>%, branches <..>%) · e2e <m>/<m> · DB <suites> · build đạt.
-Chưa xác minh: <…>. Coverage chỉ tính trên file đo, không đại diện toàn app.
+Commands: typecheck/lint/format pass · unit <n>/<n> (lines <..>%, branches <..>%) · e2e <m>/<m> · DB <suites> · build pass.
+Unverified: <…>. Coverage counts only the measured files and doesn't represent the whole app.
 ```
 
-## 3. Checklist thiết bị / môi trường thật
+## 3. Real device / environment checklist
 
-**Thiết bị/trình duyệt** ___ · **OS** ___ · **Bản cài** vX.Y.Z (artifact release) ___ · **Ngày** ___ · **Mạng** ___
+**Device/browser** ___ · **OS** ___ · **Build** vX.Y.Z (release artifact) ___ · **Date** ___ · **Network** ___
 
-### Cài đặt và phiên
-- [ ] App mở độc lập (dev server đã tắt); icon và tên đúng.
-- [ ] Đăng ký, xác nhận, đăng nhập; mạng yếu thì báo lỗi trong thời gian hợp lý, không treo.
-- [ ] Đóng hẳn rồi mở lại vẫn giữ phiên; đăng xuất xoá phiên.
-- [ ] Đổi tài khoản không còn dữ liệu của tài khoản trước.
+### Install and session
+- [ ] The app opens on its own (dev server off); icon and name are correct.
+- [ ] Sign up, confirm, sign in; on a weak network an error appears in reasonable time, no hang.
+- [ ] Fully closing and reopening keeps the session; signing out clears it.
+- [ ] Switching accounts leaves no data from the previous account.
 
-### Mỗi module (lấy từ AC "cần thiết bị")
-- [ ] Nhập liệu: bàn phím đúng loại, không có hai bàn phím cùng lúc, picker ngày có giới hạn.
-- [ ] Back: khi bàn phím mở chỉ ẩn bàn phím; không mất bản nháp.
-- [ ] Tạo, sửa, xoá; mở lại app vẫn đúng dữ liệu và thứ tự.
+### Each module (from the "needs a device" AC)
+- [ ] Input: correct keyboard type, never two keyboards at once, bounded date picker.
+- [ ] Back: with the keyboard open, only hides the keyboard; no draft is lost.
+- [ ] Create, edit, delete; reopening the app shows the correct data and order.
 
-### Quyền và tích hợp
-- [ ] Quyền (ảnh, thông báo, vị trí) hỏi đúng lúc; từ chối thì app vẫn chạy.
-- [ ] Thông báo hoặc push nhận được (ghi độ trễ); fallback hoạt động khi thiếu cấu hình.
-- [ ] Theme sáng/tối và ngôn ngữ không còn chữ sót.
+### Permissions and integrations
+- [ ] Permissions (photos, notifications, location) are requested at the right time; if denied, the app still works.
+- [ ] Notifications or push arrive (record the delay); the fallback works when config is missing.
+- [ ] Light/dark theme and language have no leftover untranslated text.
 
-### Kết luận
-Đạt / Không đạt · Issue phát sinh · Ảnh đã che
+### Conclusion
+Pass / Fail · Issues found · Redacted screenshots

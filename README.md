@@ -26,15 +26,15 @@
 <!-- SKILLS_TABLE_START -->
 | Skill | Trigger / Slash Command | Description |
 | :--- | :--- | :--- |
-| **[`add-preset`](./add-preset/SKILL.md)** | `/add-preset` | Thêm hoặc sửa một nhóm (preset) trong catalog của /setup-project, sau khi tra cứu thành phần thật trong ECC và marketplace chính thức |
+| **[`add-preset`](./add-preset/SKILL.md)** | `/add-preset` | Add or edit a preset in the /setup-project catalog, after looking up real components in ECC and the official marketplace |
 | **[`agy-delegate`](./agy-delegate/SKILL.md)** | `/agy-delegate` | Orchestrate the Antigravity CLI (agy) as a sub-agent. Claude plans, defines acceptance tests and benchmarks up front, and makes the final call; agy implements each task via `agy -p` and handoff documents in .handoff/. Use this skill whenever the user mentions agy, Antigravity, "delegate to agy", "let agy do it", wants Claude to work alongside Gemini/Antigravity, wants to split work between two agents, or wants another agent to implement or review code — even if they never say "skill". Also use it when the project already has a .handoff/ folder or a CLAUDE.md with an agy-delegate section. |
 | **[`disk-cleanup`](./disk-cleanup/SKILL.md)** | `/disk-cleanup` | > |
-| **[`harness-check`](./harness-check/SKILL.md)** | `/harness-check` | Kiểm tra cấu hình Claude Code (user và project hiện tại), báo lỗi, chồng chéo và đề xuất cách sửa |
+| **[`harness-check`](./harness-check/SKILL.md)** | `/harness-check` | Audit Claude Code configuration (user and current project), report errors and overlaps, and propose fixes |
 | **[`issue-resolve`](./issue-resolve/SKILL.md)** | `/issue-resolve`, `/resolve-issue` | Resolve a GitHub issue end-to-end: fetch issue details, reproduce, implement fix, test, submit PR, and iterate on review feedback. |
 | **[`pr-review`](./pr-review/SKILL.md)** | `/pr-review`, `/pull-request-review` | Review or test a GitHub pull request. Inspects diffs, analyzes code quality, security, and test coverage, and provides actionable feedback. |
-| **[`proj`](./proj/SKILL.md)** | `/proj` | Quy trình dự án cho một người làm cùng AI agent, mọi loại dự án và stack — khởi động, spec (người dùng chốt), DESIGN.md, tạo issue, build issue → PR, kiểm chứng, phát hành, trạng thái và bảo trì. Dùng khi người dùng muốn bắt đầu hoặc tiếp nhận dự án, mô tả/thảo luận tính năng, chọn giao diện, tạo issue hay lên kế hoạch, làm một issue, kiểm chứng hay phát hành, hỏi trạng thái hoặc bước tiếp theo — kể cả khi không gõ lệnh, nhất là khi CLAUDE.md dự án trỏ tới proj. Tham số: từ đầu là chế độ (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); trống thì gợi ý bước tiếp theo. |
+| **[`proj`](./proj/SKILL.md)** | `/proj` | Project workflow for a solo developer working with an AI agent, for any project type and stack — kickoff, spec (the user decides), DESIGN.md, issue creation, building an issue → PR, verification, release, status and maintenance. Use when the user wants to start or adopt a project, describe or discuss a feature, choose a UI style, create issues or plan, work on an issue, verify or release, or asks about status or the next step — even without typing a command, especially when the project's CLAUDE.md points to proj. Arguments: the first word is the mode (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); empty suggests the next step. |
 | **[`run-python`](./run-python/SKILL.md)** | `/run-python` | Fix Python/pip environment errors by activating conda environment. Use when python or pip commands fail with environment/module errors. Automatically sources ~/.zshrc if condaon is not found, then activates conda ai environment. |
-| **[`setup-project`](./setup-project/SKILL.md)** | `/setup-project` | Phân tích project hiện tại rồi đề xuất và cài plugin, skill, agent và MCP ở scope project, kèm gợi ý thêm tìm trên web (tối giản trước, rồi mở rộng theo chức năng) |
+| **[`setup-project`](./setup-project/SKILL.md)** | `/setup-project` | Analyze the current project, then propose and install project-scoped plugins, skills, agents and MCP servers, plus extra suggestions found on the web (minimal first, then expanded by function) |
 <!-- SKILLS_TABLE_END -->
 
 > *Note: This table and badge are automatically updated by GitHub Actions whenever a new skill directory with a `SKILL.md` is added or modified.*
@@ -178,12 +178,12 @@ Invoke with the pull request number or URL:
 
 ### Using `proj`
 
-A project workflow for a solo developer working with an AI agent — one skill, many modes. The agent invokes it on its own (via the Skill tool) when your request matches a mode, so you don't have to type the command; you can still type it explicitly. Moving to the next phase always asks you first. `kickoff` writes this rule into the project's CLAUDE.md, along with a "Skill bổ trợ" table that tells the agent when to invoke each companion skill. Instructions are written in Vietnamese.
+A project workflow for a solo developer working with an AI agent — one skill, many modes. The agent invokes it on its own (via the Skill tool) when your request matches a mode, so you don't have to type the command; you can still type it explicitly. Moving to the next phase always asks you first. `kickoff` writes this rule into the project's CLAUDE.md, along with a "Companion skills" table that tells the agent when to invoke each companion skill.
 
 ```
 /kessie-skills:proj                       → suggest the single next step
-/kessie-skills:proj kickoff <idea>        /kessie-skills:proj kickoff tiếp nhận <repo>
-/kessie-skills:proj spec <description>    /kessie-skills:proj spec thảo luận <topic> | spec inbox | spec xem
+/kessie-skills:proj kickoff <idea>        /kessie-skills:proj kickoff adopt <repo>
+/kessie-skills:proj spec <description>    /kessie-skills:proj spec discuss <topic> | spec inbox | spec view
 /kessie-skills:proj design [list | <template> | custom | apply]
 /kessie-skills:proj issue <description>   /kessie-skills:proj plan [milestone]
 /kessie-skills:proj build <#issue>
@@ -204,7 +204,7 @@ A project workflow for a solo developer working with an AI agent — one skill, 
 | `ship` | Verification, security review, release |
 | `status` · `report` · `triage` · `deps` | Status, report, issue triage, dependency upkeep |
 
-Every outward-facing action (push, PR, merge, tag, release, issue creation) asks you first. Full workflow: **[docs/QUY-TRINH.md](./docs/QUY-TRINH.md)** · Companion skills: **[docs/RECOMMENDED-SKILLS.md](./docs/RECOMMENDED-SKILLS.md)**.
+Every outward-facing action (push, PR, merge, tag, release, issue creation) asks you first. Full workflow: **[docs/WORKFLOW.md](./docs/WORKFLOW.md)** · Companion skills: **[docs/RECOMMENDED-SKILLS.md](./docs/RECOMMENDED-SKILLS.md)**.
 
 > `proj` uses Claude Code–specific frontmatter (`argument-hint`, `allowed-tools` with `${CLAUDE_SKILL_DIR}`). Under Codex, `agents/openai.yaml` sets `allow_implicit_invocation: true` so the agent can invoke it too.
 
@@ -212,13 +212,13 @@ Every outward-facing action (push, PR, merge, tag, release, issue creation) asks
 
 ### Using `setup-project`, `add-preset`, `harness-check`
 
-Manual-only (`disable-model-invocation: true`) helpers for the Claude Code harness. Instructions are written in Vietnamese.
+Manual-only (`disable-model-invocation: true`) helpers for the Claude Code harness.
 
 | Command | What it does |
 | :--- | :--- |
-| `/kessie-skills:setup-project [status \| thêm <nhóm> \| gỡ <nhóm> \| cập nhật]` | Scans the current project, proposes LSP plugins and ECC skills/agents from [`setup-project/catalog.md`](./setup-project/catalog.md), and installs them into `./.claude/` only after you confirm |
+| `/kessie-skills:setup-project [status \| add <preset> \| remove <preset> \| update]` | Scans the current project, proposes LSP plugins and ECC skills/agents from [`setup-project/catalog.md`](./setup-project/catalog.md), and installs them into `./.claude/` only after you confirm |
 | `/kessie-skills:add-preset <description>` | Looks up real ECC / official-marketplace components and adds a preset to the catalog in your clone of this repo (`KESSIE_REPO`) |
-| `/kessie-skills:harness-check [offline \| sửa luôn]` | Read-only audit of user + project config: invalid JSON, enabled-but-missing plugins, missing LSP binaries, overlapping skills, secrets in `env`, broken `statusLine` |
+| `/kessie-skills:harness-check [offline \| fix]` | Read-only audit of user + project config: invalid JSON, enabled-but-missing plugins, missing LSP binaries, overlapping skills, secrets in `env`, broken `statusLine` |
 
 `setup-project/scripts/ecc-project.sh` clones [affaan-m/ECC](https://github.com/affaan-m/ECC) into a temp dir (pin with `ECC_REF`) and needs `git` and `jq`. Both scripts run on macOS's stock bash 3.2.
 
@@ -238,12 +238,12 @@ Requires `agy` installed and signed in. The skill detects a missing install or s
 
 ### Personal skills: `disk-cleanup`, `run-python`
 
-> **Đây là skill cá nhân của tôi (antialberteinstein)**, viết cho máy và môi trường riêng của tôi. Chúng được để trong repo cho tiện đồng bộ, không phải skill dùng chung. Nếu bạn cài plugin này, hãy đọc kỹ trước khi dùng hoặc bỏ qua chúng.
+> **These are my personal skills (antialberteinstein)**, written for my own machine and environment. They live in this repo so they stay in sync, not because they are meant for general use. If you install this plugin, read them carefully before using them, or skip them.
 
-| Command | Ghi chú |
+| Command | Notes |
 | :--- | :--- |
-| `/disk-cleanup` | Skill cá nhân. Dọn ổ đĩa macOS an toàn, luôn hỏi trước khi xóa. Viết cho macOS và các ổ `/Volumes/*` trên máy tôi. |
-| `/run-python` | Skill cá nhân. Khi `python`/`pip` lỗi môi trường thì kích hoạt conda env `ai` qua hàm shell `condaon` (nạp từ `~/.zshrc`). Chỉ chạy được nếu bạn có đúng hàm, file và env đó. |
+| `/disk-cleanup` | Personal skill. Safe macOS disk cleanup that always asks before deleting. Written for macOS and the `/Volumes/*` drives on my machine. |
+| `/run-python` | Personal skill. When `python`/`pip` hit environment errors, activates the conda env `ai` through the `condaon` shell function (loaded from `~/.zshrc`). Works only if you have that exact function, file and env. |
 
 ---
 
@@ -273,7 +273,7 @@ kessie-skills/
 │   └── workflows/
 │       └── sync-skills-readme.yml  # GitHub Action for auto-updating README table
 ├── docs/
-│   ├── QUY-TRINH.md                # proj operating workflow (Vietnamese)
+│   ├── WORKFLOW.md                 # proj operating workflow
 │   └── RECOMMENDED-SKILLS.md       # Companion skills to use with proj
 ├── scripts/
 │   └── update-readme.py            # Dynamic skills scanner & README generator

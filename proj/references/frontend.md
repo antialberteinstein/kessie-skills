@@ -1,50 +1,50 @@
-# UI, client và E2E
+# UI, client and E2E
 
-## Kiến trúc client (áp dụng cho mọi framework)
+## Client architecture (for any framework)
 
-| Tầng | Chứa | Không chứa |
+| Layer | Contains | Doesn't contain |
 |---|---|---|
-| `domain/` | Kiểu dữ liệu, schema validation, quy tắc nghiệp vụ thuần (tính tổng, sắp xếp, lọc, parse biểu thức) | I/O, UI |
-| `data/` | Repository, adapter duy nhất gọi backend, state toàn app | Logic hiển thị |
-| `services/` | Auth client, thông báo, map lỗi, tích hợp nền tảng | Component |
-| `ui/` | Màn hình, component dùng chung, điều hướng | Gọi backend trực tiếp |
+| `domain/` | Data types, validation schemas, pure business rules (totals, sorting, filtering, expression parsing) | I/O, UI |
+| `data/` | Repositories, the single adapter that calls the backend, app-wide state | Display logic |
+| `services/` | Auth client, notifications, error mapping, platform integrations | Components |
+| `ui/` | Screens, shared components, navigation | Direct backend calls |
 
-Logic trong `domain/` là thuần, nên unit test được mà không cần UI hay mạng.
+Logic in `domain/` is pure, so it can be unit tested without UI or network.
 
-## Quy tắc từ ngày đầu
+## Rules from day one
 
-1. **i18n và theme ngay từ component đầu tiên.** Mọi chữ đi qua hàm dịch (ví dụ `t("Tiếng Việt", "English")` hoặc khoá i18n). Màu lấy từ token của theme. Thêm sau sẽ rất tốn công.
-2. **Component chữ dùng chung.** Trên native, chữ phải nằm trong component Text. Thêm test tĩnh (quét AST) để chặn chữ trần nếu framework đòi hỏi.
-3. **Nhãn trợ năng ổn định** (`accessibilityLabel`, `aria-label`, `Semantics`) đồng thời là selector cho E2E (`getByRole(name)`). Không dùng selector theo CSS hay thứ tự phần tử.
-4. **Form giữ bản nháp:** đi sang trang phụ (tạo danh mục hoặc người liên quan), hủy dialog, Back khi bàn phím mở đều không làm mất dữ liệu đang nhập. Nút lưu bị khoá khi đang lưu, không gửi trùng.
-5. **Nhập số tiền:** dùng parser an toàn (không `eval`), số nguyên theo đơn vị nhỏ nhất. Cân nhắc keypad riêng nếu cần phép tính. Ngày dùng picker có giới hạn (ví dụ không chọn ngày tương lai).
-6. **Lỗi:** chỉ hiển thị thông báo đã map theo mã. Có trạng thái lỗi kèm hành động (thử lại, đăng xuất). Không hiển thị message thô của server.
-7. **Thứ tự và tổng lấy từ domain.** UI không tự sắp xếp hay tính lại.
-8. **Mobile-first:** kiểm tra ở viewport điện thoại nhỏ, không tràn ngang. Thẻ gọn, vùng chạm ≥ 44pt. Vùng chạm sửa tách khỏi switch và nút xoá.
-9. **Điều hướng:** quyết định sớm (thư viện hay tự viết), ghi ADR. Không thêm thư viện điều hướng hay UI kit giữa chừng khi chưa hỏi người dùng.
-10. **Hiệu năng:** list dài dùng virtualization, ghi nhớ kết quả lọc và nhóm, tránh tính toán lặp trong render.
+1. **i18n and theming from the very first component.** All text goes through a translation function (e.g. `t("Vietnamese text", "English text")` or i18n keys). Colors come from theme tokens. Adding these later is very costly.
+2. **A shared text component.** On native, text must be inside a Text component. Add a static test (AST scan) to block bare text if the framework requires it.
+3. **Stable accessibility labels** (`accessibilityLabel`, `aria-label`, `Semantics`) double as E2E selectors (`getByRole(name)`). Don't use CSS or element-order selectors.
+4. **Forms keep drafts:** navigating to a sub-page (create a category or related person), cancelling a dialog, or pressing Back with the keyboard open never loses what was typed. The save button is disabled while saving, so nothing is sent twice.
+5. **Money input:** use a safe parser (no `eval`), integers in the smallest unit. Consider a custom keypad if arithmetic is needed. Dates use a bounded picker (e.g. no future dates).
+6. **Errors:** show only messages mapped from codes. Error states come with an action (retry, sign out). Never show raw server messages.
+7. **Order and totals come from the domain.** The UI doesn't sort or recompute on its own.
+8. **Mobile-first:** test at a small phone viewport, no horizontal overflow. Compact cards, touch targets ≥ 44pt. The edit tap area is separate from switches and delete buttons.
+9. **Navigation:** decide early (a library or hand-rolled), record an ADR. Don't add a navigation library or UI kit midway without asking the user.
+10. **Performance:** long lists use virtualization, memoize filter and grouping results, avoid repeated computation in render.
 
-## E2E với backend giả lập
+## E2E with a simulated backend
 
-- Chặn request tới backend ở tầng mạng (Playwright `page.route`, MSW, mock HTTP client). Giữ state trong bộ nhớ của test, để reload vẫn còn dữ liệu.
-- **Không** thêm đường tắt đăng nhập hay "test mode" vào bundle phát hành.
-- Chạy ít nhất hai project: desktop và mobile viewport (nếu có bản web).
-- Mỗi test gom lỗi runtime (`pageerror`, `console.error`) và kiểm tra không có lỗi. Kiểm tra không tràn ngang: `document.documentElement.scrollWidth <= innerWidth`.
-- Luồng tối thiểu: tạo, sửa, xoá, hủy xoá; reload giữ dữ liệu và thứ tự; nhập sai không lưu được; trạng thái trống; lỗi server hiển thị thông báo đã map.
-- Có script chụp ảnh màn hình sáng/tối trên desktop và mobile để review. Xem ảnh trước khi báo xong.
+- Intercept backend requests at the network layer (Playwright `page.route`, MSW, a mock HTTP client). Keep state in the test's memory so data survives a reload.
+- **Never** add a login shortcut or "test mode" to the release bundle.
+- Run at least two projects: desktop and mobile viewport (if there is a web build).
+- Each test collects runtime errors (`pageerror`, `console.error`) and asserts there are none. Check for no horizontal overflow: `document.documentElement.scrollWidth <= innerWidth`.
+- Minimum flows: create, edit, delete, cancel delete; reload keeps data and order; invalid input can't be saved; empty state; server errors show the mapped message.
+- Have a script that takes light/dark screenshots on desktop and mobile for review. Look at the screenshots before reporting done.
 
-Cấu hình Playwright tối thiểu cho app có web build:
+Minimal Playwright config for an app with a web build:
 
 ```ts
 projects: [
   { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
 ],
-webServer: { command: "<lệnh chạy web>", url: "http://127.0.0.1:<port>", reuseExistingServer: !process.env.CI },
+webServer: { command: "<web run command>", url: "http://127.0.0.1:<port>", reuseExistingServer: !process.env.CI },
 ```
 
-## Giới hạn của web và emulator
+## Limits of web and emulators
 
-Web preview và emulator **không** chứng minh được: bàn phím hệ thống, nút Back phần cứng, date picker native, quyền (ảnh, thông báo), secure storage, push. Thay đổi chạm vào các phần này cần ghi "cần xác minh trên thiết bị" trong PR và thêm vào checklist của `/kessie-skills:proj ship` › qa.
+Web previews and emulators **can't** prove: the system keyboard, the hardware Back button, native date pickers, permissions (photos, notifications), secure storage, push. Changes touching these need "needs verification on a device" in the PR and an entry in the `/kessie-skills:proj ship` › qa checklist.
 
-Skill bên ngoài: tuỳ framework, ví dụ `react-native-best-practices` (Callstack), `vercel-react-best-practices`, `expo-*` (Expo), `flutter-expert` (Jeffallan); chung: `frontend-ui-engineering` (addyosmani), `webapp-testing` (Anthropic), `accessibility-compliance` (wshobson).
+External skills: depending on the framework, e.g. `react-native-best-practices` (Callstack), `vercel-react-best-practices`, `expo-*` (Expo), `flutter-expert` (Jeffallan); general: `frontend-ui-engineering` (addyosmani), `webapp-testing` (Anthropic), `accessibility-compliance` (wshobson).

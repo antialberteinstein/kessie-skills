@@ -1,60 +1,60 @@
-# CLAUDE.md, prompt giao việc, memory
+# CLAUDE.md, task prompts, memory
 
 ## 1. CLAUDE.md / AGENTS.md
 
-Khung có sẵn: `templates/CLAUDE.md`. Nguyên tắc:
+Ready-made skeleton: `templates/CLAUDE.md`. Principles:
 
-- **Ngắn** (tối đa khoảng 120 dòng). Chỉ ghi điều agent **không tự suy ra được** từ code: quyết định, lý do, cạm bẫy, lệnh, quy ước có tranh cãi.
-- Thứ tự mục: một câu mô tả dự án → **Kiến trúc (đã quyết định, không mở lại)** kèm link ADR và phương án bị loại → Bố cục → Lệnh → Quy ước → Dữ liệu và bảo mật → Điểm dễ hỏng → Phiên bản và phát hành → Git và PR.
-- "Điểm dễ hỏng" là mục giá trị nhất: hành vi cố ý trông như lỗi (fallback, timeout chỉ áp dụng cho một phạm vi), giới hạn của môi trường dev (emulator hoặc web không có tính năng X), file import nội bộ thư viện cần kiểm tra lại khi nâng cấp.
-- Viết mệnh lệnh cụ thể ("Migration chỉ được thêm, không sửa file đã áp dụng"), tránh lời khuyên chung chung ("viết code sạch").
-- Dùng nhiều agent thì giữ **một** file nguồn, file còn lại chỉ trỏ tới (`AGENTS.md`: "Xem CLAUDE.md").
-- Tạo ngay ở giai đoạn 3, trước khi có code. Cập nhật mỗi khi có ADR mới, lệnh mới hoặc cạm bẫy mới (cùng PR với thay đổi đó).
+- **Short** (about 120 lines at most). Record only what the agent **can't infer** from the code: decisions, reasons, pitfalls, commands, contested conventions.
+- Section order: one sentence describing the project → **Architecture (decided, don't reopen)** with ADR links and rejected options → Layout → Commands → Conventions → Data and security → Fragile spots → Versions and releases → Git and PRs.
+- "Fragile spots" is the most valuable section: intentional behavior that looks like a bug (a fallback, a timeout that applies only to one scope), limits of the dev environment (the emulator or web lacks feature X), files importing library internals that need rechecking on upgrade.
+- Write concrete commands ("Migrations are append-only; never edit an applied file"), not generic advice ("write clean code").
+- With several agents, keep **one** source file and have the others just point to it (`AGENTS.md`: "See CLAUDE.md").
+- Create it in phase 3, before there is code. Update it whenever there is a new ADR, command or pitfall (in the same PR as that change).
 
-Kiểm tra CLAUDE.md:
+CLAUDE.md checklist:
 
-- [ ] Một agent mới chỉ đọc file này có biết: chạy kiểm tra thế nào, không được làm gì, quyết định nào không được mở lại?
-- [ ] Không chứa secret, URL project thật, email.
-- [ ] Không trùng lặp README (chỉ link sang).
-- [ ] Mọi lệnh trong file đều chạy được.
-- [ ] Có 4 quy tắc bắt buộc: lưu prompt vào `prompts/LOG.md`; không ghi attribution của AI (`Co-Authored-By`, "Generated with Claude Code") trong commit, issue, mô tả và bình luận PR; mục "Skill bổ trợ" có bảng skill kèm lệnh cài và quy tắc "chưa cài thì gợi ý, không tự cài"; agent tự gọi skill (`proj` theo chế độ, mỗi skill bổ trợ có cột "Khi nào gọi"), không chờ người dùng gõ lệnh.
+- [ ] Would a new agent reading only this file know: how to run the checks, what it must not do, which decisions must not be reopened?
+- [ ] Contains no secrets, real project URLs or email addresses.
+- [ ] Doesn't duplicate the README (just links to it).
+- [ ] Every command in the file actually runs.
+- [ ] Has the 4 required rules: save prompts to `prompts/LOG.md`; no AI attribution (`Co-Authored-By`, "Generated with Claude Code") in commits, issues, PR descriptions and comments; a "Companion skills" section with a skill table, install commands and the rule "if not installed, suggest; don't install yourself"; the agent invokes skills itself (`proj` by mode, each companion skill has a "When to invoke" column) without waiting for the user to type a command.
 
-## 2. Bộ prompt giao việc theo giai đoạn
+## 2. Phase-by-phase task prompts
 
-Dùng khi xây phần lớn (nền tảng, một module mới) qua nhiều phiên agent. Mẫu: `references/task-prompt-template.txt`.
+Use these when building a large part (the foundation, a new module) over several agent sessions. Template: `references/task-prompt-template.txt`.
 
-- Mỗi file `prompts/NN-slug.txt` là một giai đoạn, có các mục: VAI TRÒ VÀ BỐI CẢNH · MỤC TIÊU · PHẠM VI · NGOÀI PHẠM VI · ĐẦU RA · TIÊU CHÍ HOÀN THÀNH.
-- Prompt 01 là nền tảng (Auth, mô hình dữ liệu, điều hướng, CI). Các prompt sau mỗi cái bổ sung một module hoặc một nhóm quyết định UX.
-- Prompt **dẫn tới đặc tả** (RequirementsOutline §, module breakdown AC-NN), không sao chép toàn bộ đặc tả.
-- Tiêu chí hoàn thành phải quan sát được, và luôn có câu: "không tuyên bố đã triển khai hoặc xác minh trên môi trường thật khi chưa có bằng chứng".
-- Rút gọn từ hội thoại: giữ ý định sản phẩm, bỏ phần trao đổi qua lại, gộp lời phê duyệt vào tác vụ. Lỗi không tạo prompt riêng, lỗi là issue.
-- Mỗi prompt ứng với một hoặc vài issue và một PR riêng (**không** dồn nhiều prompt vào một commit).
-- Cập nhật bảng trong `prompts/README.md`: file, mục đích, issue hoặc PR.
+- Each `prompts/NN-slug.txt` file is one phase, with the sections: ROLE AND CONTEXT · GOAL · SCOPE · OUT OF SCOPE · OUTPUT · DONE CRITERIA.
+- Prompt 01 is the foundation (auth, data model, navigation, CI). Each later prompt adds one module or one group of UX decisions.
+- A prompt **points to the spec** (RequirementsOutline §, module breakdown AC-NN); it doesn't copy the whole spec.
+- Done criteria must be observable, and always include the sentence: "don't claim anything is deployed or verified in the real environment without evidence".
+- Condensing from a conversation: keep the product intent, drop the back-and-forth, fold approvals into the tasks. Bugs don't get their own prompt; a bug is an issue.
+- Each prompt maps to one or a few issues and its own PR (**don't** pile several prompts into one commit).
+- Update the table in `prompts/README.md`: file, purpose, issue or PR.
 
-### Nhật ký prompt (`prompts/LOG.md`)
+### Prompt log (`prompts/LOG.md`)
 
-Khác với prompt giai đoạn (viết trước để giao việc), nhật ký ghi lại **mọi** yêu cầu thật của người dùng đã dựng nên dự án, kể cả sửa lỗi và thay đổi nhỏ.
+Unlike phase prompts (written ahead of time to assign work), the log records **every** real user request that built the project, including bug fixes and small changes.
 
-- Ghi một mục cho mỗi yêu cầu dẫn tới thay đổi trong repo, ở bất kỳ chế độ nào hoặc khi người dùng yêu cầu trực tiếp không qua lệnh: ngày · lệnh/ngữ cảnh · yêu cầu (rút gọn, giữ ý định và ràng buộc) · quyết định đã chốt · issue/PR.
-- Ghi trong cùng PR với thay đổi. Chỉ thêm, không sửa mục cũ; yêu cầu sau đổi ý thì ghi mục mới trỏ về mục cũ.
-- Câu hỏi thuần tuý (không đổi repo) không cần ghi.
-- Không ghi secret, token, URL môi trường thật, email, dữ liệu cá nhân.
+- Write one entry per request that leads to a change in the repo, in any mode or when the user asks directly without a command: date · command/context · request (condensed, keeping intent and constraints) · decisions made · issue/PR.
+- Write it in the same PR as the change. Append only, never edit old entries; if a later request changes its mind, write a new entry pointing back to the old one.
+- Pure questions (no repo change) don't need an entry.
+- Never record secrets, tokens, real-environment URLs, email addresses or personal data.
 
-## 3. Memory của agent
+## 3. Agent memory
 
-Lưu vào memory (nếu agent hỗ trợ) những sự thật bền vững không nằm trong repo:
+Save to memory (if the agent supports it) durable facts that aren't in the repo:
 
-- quyết định của người dùng kèm ngày và lý do ("chọn X, không dùng Y vì Z — đừng đề xuất lại");
-- sở thích làm việc ("không tự push", "commit không thêm dòng Co-Authored-By");
-- tài nguyên ngoài (dashboard, project ID — không ghi secret).
+- the user's decisions with date and reason ("chose X, not Y because Z — don't propose again");
+- working preferences ("don't push on your own", "no Co-Authored-By line in commits");
+- external resources (dashboards, project IDs — no secrets).
 
-Không lưu những gì repo đã ghi (cấu trúc code, lịch sử commit). Nếu memory mâu thuẫn với code hiện tại, kiểm tra lại code trước khi dùng.
+Don't save what the repo already records (code structure, commit history). If memory contradicts the current code, recheck the code before using it.
 
-## 4. Rà soát xung đột cấu hình agent
+## 4. Checking for agent config conflicts
 
-- Liệt kê nguồn chỉ dẫn đang có hiệu lực: `~/.claude/CLAUDE.md`, `~/.claude/rules/*`, plugin hoặc hook toàn cục, skill đã cài, CLAUDE.md của dự án.
-- Tìm mâu thuẫn (ngôn ngữ, module system, quy ước tên, test runner, quy định về commit).
-- Ghi vào CLAUDE.md dự án: "Nếu cấu hình toàn cục mâu thuẫn, file này được ưu tiên", kèm các điểm khác biệt cụ thể. Đề xuất người dùng giới hạn phạm vi hoặc tắt các rule toàn cục không phù hợp.
-- Tránh cài nhiều framework quy trình cùng lúc (xem `docs/RECOMMENDED-SKILLS.md` trong repo [kessie-skills](https://github.com/antialberteinstein/kessie-skills/blob/main/docs/RECOMMENDED-SKILLS.md)).
+- List the instruction sources in effect: `~/.claude/CLAUDE.md`, `~/.claude/rules/*`, global plugins or hooks, installed skills, the project's CLAUDE.md.
+- Look for contradictions (language, module system, naming conventions, test runner, commit rules).
+- Write in the project's CLAUDE.md: "If the global config contradicts this file, this file takes precedence", with the specific differences. Suggest the user scope down or disable global rules that don't fit.
+- Avoid installing several workflow frameworks at once (see `docs/RECOMMENDED-SKILLS.md` in the [kessie-skills](https://github.com/antialberteinstein/kessie-skills/blob/main/docs/RECOMMENDED-SKILLS.md) repo).
 
-Skill bên ngoài: `agents-md` (getsentry), `writing-for-agents` (mattpocock), `context-engineering` (addyosmani), `skill-creator` (Anthropic) để tạo skill riêng cho dự án khi quy ước đã ổn định.
+External skills: `agents-md` (getsentry), `writing-for-agents` (mattpocock), `context-engineering` (addyosmani), `skill-creator` (Anthropic) for creating a project-specific skill once conventions have settled.

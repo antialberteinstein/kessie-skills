@@ -6,7 +6,7 @@ description: >
   cache vs orphan app data vs dev artifacts vs personal data; always
   confirms before deleting and never touches personal files. TRIGGER
   when the user asks to free up disk space, find large/redundant files,
-  clean caches, or "máy hết dung lượng / dọn ổ đĩa".
+  clean caches, or "my disk is full / clean up my drive".
 ---
 
 # Disk Cleanup (macOS)
@@ -86,8 +86,8 @@ Not for deleting specific known files (just do that directly).
   flag rather than silently skip.
 
 ## Examples
-- "Máy hết dung lượng, dọn giúp" → full scan, classified report,
+- "My disk is full, clean it up" → full scan, classified report,
   delete 🟢/⚪ after heads-up, ask before 🔴/🔵/🟠.
-- "Có app data nào của app không cài không?" → step 2 only, list, then
+- "Is there app data left from apps I no longer have installed?" → step 2 only, list, then
   delete on confirm.
-- "Dọn rác lập trình trong /Volumes/Data" → step 3, protect user forks.
+- "Clean up dev junk in /Volumes/Data" → step 3, protect user forks.

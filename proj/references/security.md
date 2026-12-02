@@ -1,29 +1,29 @@
-# Bảo mật (baseline và review PR)
+# Security (baseline and PR review)
 
-## Baseline (thiết lập ở giai đoạn 3, ghi vào `docs/SECURITY.md`)
+## Baseline (set up in phase 3, recorded in `docs/SECURITY.md`)
 
-| Mảng | Yêu cầu |
+| Area | Requirement |
 |---|---|
-| Secret | Client chỉ có biến public (URL, publishable key, project ID). Service role, admin key, cron secret nằm ở server, vault hoặc CI secret. `.env*` và file credentials được gitignore. `.env.example` chỉ chứa placeholder |
-| Token phiên | Native: keychain/keystore (secure storage). Web: tránh localStorage cho token dài hạn. Có auto-refresh, đăng xuất xoá sạch |
-| Phân quyền | Ở tầng dữ liệu hoặc server, có test truy cập chéo (`/kessie-skills:proj build` › backend). Hàm đặc quyền tối thiểu |
-| Đầu vào | Schema ở client và ràng buộc ở DB. Parser không dùng `eval`/`Function`. Không render HTML do người dùng nhập |
-| Lỗi và log | Map mã lỗi đã biết (whitelist bằng regex), không hiển thị hay log payload server, token, email, số tiền. Chỉ có "mã hỗ trợ" an toàn |
-| Lưu trữ file | Bucket private, đường dẫn theo user ID, signed URL ngắn hạn, giới hạn MIME và kích thước |
-| Timeout và retry | Đặt theo phạm vi (ví dụ chỉ cho Auth), không áp dụng toàn cục làm hỏng upload hay ghi chậm hợp lệ |
-| CI | `permissions: contents: read` mặc định, `persist-credentials: false`, secret chỉ ở job hoặc environment cần dùng, không chạy secret trên PR từ fork |
+| Secrets | The client has only public variables (URL, publishable key, project ID). Service role, admin key, cron secret live on the server, in a vault or as CI secrets. `.env*` and credential files are gitignored. `.env.example` contains only placeholders |
+| Session tokens | Native: keychain/keystore (secure storage). Web: avoid localStorage for long-lived tokens. Auto-refresh, and signing out clears everything |
+| Authorization | At the data layer or server, with cross-access tests (`/kessie-skills:proj build` › backend). Least-privilege functions |
+| Input | Schemas in the client and constraints in the DB. Parsers never use `eval`/`Function`. Never render user-entered HTML |
+| Errors and logs | Map known error codes (regex whitelist); never show or log server payloads, tokens, email addresses, amounts. Only a safe "support code" |
+| File storage | Private buckets, paths by user ID, short-lived signed URLs, MIME and size limits |
+| Timeouts and retries | Set per scope (e.g. only for auth); never apply globally in a way that breaks uploads or legitimately slow writes |
+| CI | `permissions: contents: read` by default, `persist-credentials: false`, secrets only in the jobs or environments that need them, never run secrets on PRs from forks |
 
-## Checklist review bảo mật cho PR
+## Security review checklist for a PR
 
-- [ ] Diff không chứa secret: `git diff origin/main... | grep -inE 'secret|password|private_key|service_role|api[_-]?key|token'` (xem từng kết quả, có thể là dương tính giả).
-- [ ] Bảng, collection hay endpoint mới có phân quyền và test truy cập chéo.
-- [ ] Không có biến public mới mang giá trị bí mật.
-- [ ] Thông báo lỗi mới không lộ chi tiết nội bộ; log mới không có dữ liệu cá nhân.
-- [ ] Quyền nền tảng mới (camera, vị trí…) có lý do và có mô tả quyền.
-- [ ] Dependency mới: còn được bảo trì, license phù hợp, không có cảnh báo nghiêm trọng.
+- [ ] The diff contains no secrets: `git diff origin/main... | grep -inE 'secret|password|private_key|service_role|api[_-]?key|token'` (look at each hit; there may be false positives).
+- [ ] New tables, collections or endpoints have authorization and cross-access tests.
+- [ ] No new public variable carries a secret value.
+- [ ] New error messages don't leak internal details; new logs contain no personal data.
+- [ ] New platform permissions (camera, location…) have a reason and a permission description.
+- [ ] New dependencies: still maintained, suitable license, no serious warnings.
 
-## Ghi chú bảo mật trung thực
+## Honest security notes
 
-`docs/SECURITY.md` ghi những gì **đã** làm, những gì **chưa** kiểm toán (rate limit, SMTP, cấu hình production), và kết quả audit kèm ngày. Không tuyên bố "đã kiểm toán bảo mật" khi chỉ chạy công cụ tự động.
+`docs/SECURITY.md` records what **has** been done, what has **not** been audited (rate limits, SMTP, production config), and audit results with dates. Never claim "security audited" when only automated tools have been run.
 
-Skill bên ngoài: `security-review`, `gha-security-review`, `find-bugs` (getsentry); bộ audit của trailofbits; `security-and-hardening` (addyosmani); `secure-code-guardian` (Jeffallan); plugin `security-guidance`, `security-scanning` (wshobson); `expo-upgrade`/`upgrading-react-native` khi nâng mobile framework.
+External skills: `security-review`, `gha-security-review`, `find-bugs` (getsentry); the trailofbits audit set; `security-and-hardening` (addyosmani); `secure-code-guardian` (Jeffallan); plugins `security-guidance`, `security-scanning` (wshobson); `expo-upgrade`/`upgrading-react-native` when upgrading a mobile framework.

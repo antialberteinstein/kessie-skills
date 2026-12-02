@@ -1,78 +1,78 @@
 # CLAUDE.md
 
-<!-- Giữ file này NGẮN (≤ ~120 dòng). Chỉ ghi điều agent không tự suy ra được từ code. Nếu dùng agent khác, tạo AGENTS.md trỏ về file này (hoặc ngược lại). -->
+<!-- Keep this file SHORT (≤ ~120 lines). Record only what the agent can't infer from the code. If you use another agent, create AGENTS.md pointing to this file (or the other way round). -->
 
-{{PROJECT_NAME}}: TODO một câu mô tả sản phẩm, nền tảng đích, ngôn ngữ ưu tiên của tài liệu/UI.
-Loại dự án: TODO (app · web/SaaS · API · thư viện · CLI · site tĩnh · data/automation · extension/bot).
+{{PROJECT_NAME}}: TODO one sentence describing the product, target platforms, preferred language for docs/UI.
+Project type: TODO (app · web/SaaS · API · library · CLI · static site · data/automation · extension/bot).
 
-## Kiến trúc (đã quyết định — không mở lại khi chưa hỏi người dùng)
+## Architecture (decided — don't reopen without asking the user)
 
-- TODO: ví dụ "Không có backend riêng; client gọi trực tiếp BaaS." Link ADR: docs/decisions/NNNN-*.md
-- TODO: định danh/Auth ở đâu; dữ liệu ở đâu; job server ở đâu.
-- TODO: phương án đã đánh giá và **bị loại** (để agent không đề xuất lại) — kèm lý do ngắn.
-- Logic nghiệp vụ nằm ở: TODO. Tầng dữ liệu bảo vệ: TODO (quyền sở hữu, ràng buộc).
+- TODO: e.g. "No custom backend; the client calls the BaaS directly." ADR link: docs/decisions/NNNN-*.md
+- TODO: where identity/auth lives; where data lives; where server jobs live.
+- TODO: options evaluated and **rejected** (so the agent doesn't propose them again) — with a short reason.
+- Business logic lives in: TODO. The data layer protects: TODO (ownership, constraints).
 
-## Bố cục
+## Layout
 
-- TODO: thư mục → trách nhiệm (một dòng mỗi mục).
+- TODO: directory → responsibility (one line each).
 
-## Lệnh
+## Commands
 
 ```bash
 # TODO: typecheck && lint && format:check
-# TODO: test / test:coverage (ngưỡng)
+# TODO: test / test:coverage (threshold)
 # TODO: test:e2e
 # TODO: build
 ```
 
-## Quy ước
+## Conventions
 
-- Tên file: TODO (kebab-case/snake_case/…). Formatter: TODO. Theo mật độ và idiom của code xung quanh.
-- Chữ hiển thị: TODO (i18n bằng …). Thông báo lỗi: TODO.
-- Không bao giờ hiển thị/log payload server, token, credentials hoặc dữ liệu cá nhân. Map mã lỗi đã biết.
-- Logic mới cần test trong TODO. Thay đổi nhỏ, không sửa file không liên quan.
+- File names: TODO (kebab-case/snake_case/…). Formatter: TODO. Match the density and idioms of the surrounding code.
+- Displayed text: TODO (i18n via …). Error messages: TODO.
+- Never show/log server payloads, tokens, credentials or personal data. Map known error codes.
+- New logic needs tests in TODO. Small changes; don't touch unrelated files.
 
-## Dữ liệu và bảo mật
+## Data and security
 
-- Migration append-only: TODO đường dẫn và quy ước tên. Không sửa migration đã áp dụng.
-- Quyền truy cập: TODO (RLS/rules/middleware) — mọi bảng/collection người dùng đều có kiểm tra chủ sở hữu.
-- Biến public chỉ gồm: TODO. Secret không bao giờ vào client hoặc git.
+- Append-only migrations: TODO path and naming convention. Never edit an applied migration.
+- Access control: TODO (RLS/rules/middleware) — every user table/collection checks the owner.
+- Public variables are only: TODO. Secrets never go into the client or git.
 
-## Điểm dễ hỏng
+## Fragile spots
 
-- TODO: hành vi cố ý trông giống lỗi (fallback, timeout phạm vi hẹp…) — ghi để agent không "sửa".
-- TODO: giới hạn môi trường dev (emulator/web preview không có …).
+- TODO: intentional behavior that looks like a bug (fallback, narrowly scoped timeout…) — recorded so the agent doesn't "fix" it.
+- TODO: dev environment limits (the emulator/web preview lacks …).
 
-## Phiên bản và phát hành
+## Versions and releases
 
-- Version nằm ở: TODO. CHANGELOG theo Keep a Changelog, thêm thay đổi người dùng thấy vào [Unreleased].
-- Quy trình: docs/WORKFLOW.md.
+- The version lives in: TODO. CHANGELOG follows Keep a Changelog; add user-visible changes to [Unreleased].
+- Workflow: docs/WORKFLOW.md.
 
-## Quy trình với AI agent
+## Working with the AI agent
 
-- Quy trình chi tiết nằm trong skill `proj` (`/kessie-skills:proj <chế độ>`). **Agent tự gọi skill này bằng Skill tool** khi yêu cầu khớp một chế độ; người dùng không cần gõ lệnh: bắt đầu hoặc tiếp nhận dự án → `kickoff`; mô tả, thảo luận tính năng, ý tưởng thô → `spec`; giao diện → `design`; tạo issue, lên kế hoạch → `issue` / `plan`; làm issue, sửa lỗi → `build`; kiểm chứng, phát hành → `ship`; trạng thái, bước tiếp theo → `status` hoặc không kèm chế độ. Sang giai đoạn kế tiếp thì hỏi người dùng trước, đồng ý thì agent tự gọi.
-- Spec là của người dùng: `docs/RequirementsOutline.md`, `docs/modules/`, ý tưởng thô ở `docs/spec-inbox.md`. Agent đề xuất, người dùng duyệt; không tự sửa spec đã duyệt.
-- Mọi thay đổi đi qua issue → nhánh → PR → CI. `Closes #N` chỉ khi đã xác minh; nếu còn phần chưa xác minh thì dùng `Refs #N`.
-- **Lưu prompt dựng dự án vào `prompts/LOG.md`.** Mỗi yêu cầu của người dùng dẫn tới thay đổi trong repo (spec, thiết kế, kiến trúc, code, sửa lỗi, phát hành) được ghi một mục: ngày · lệnh/ngữ cảnh · yêu cầu (rút gọn, giữ ý định) · quyết định đã chốt · issue/PR. Ghi trong cùng PR với thay đổi; chỉ thêm mục mới, không sửa mục cũ. Không ghi secret, token, URL môi trường thật hay dữ liệu cá nhân.
-- Hỏi người dùng trước khi push, mở PR, merge, gắn tag, release, deploy, publish, tạo issue, hoặc chạy lệnh lên môi trường thật.
-- Giao diện theo `DESIGN.md` (nếu có); token nằm ở TODO.
-- Tự gọi các skill trong mục "Skill bổ trợ" khi tình huống khớp. Việc lớn hoặc nhiều file thì trình kế hoạch trong Plan mode trước. Nếu cấu hình agent toàn cục mâu thuẫn với file này, file này được ưu tiên.
+- The detailed workflow lives in the `proj` skill (`/kessie-skills:proj <mode>`). **The agent invokes this skill itself with the Skill tool** when a request matches a mode; the user doesn't need to type commands: starting or adopting a project → `kickoff`; describing or discussing features, raw ideas → `spec`; UI → `design`; creating issues, planning → `issue` / `plan`; working on an issue, fixing a bug → `build`; verifying, releasing → `ship`; status, next step → `status` or no mode. Before moving to the next phase, ask the user first; if they agree, the agent invokes it itself.
+- The spec belongs to the user: `docs/RequirementsOutline.md`, `docs/modules/`, raw ideas in `docs/spec-inbox.md`. The agent proposes, the user approves; never edit an approved spec on your own.
+- Every change goes through issue → branch → PR → CI. `Closes #N` only when verified; if something is still unverified, use `Refs #N`.
+- **Save the prompts that build the project to `prompts/LOG.md`.** Each user request that leads to a change in the repo (spec, design, architecture, code, bug fix, release) gets an entry: date · command/context · request (condensed, keeping intent) · decisions made · issue/PR. Write it in the same PR as the change; only append new entries, never edit old ones. Never record secrets, tokens, real-environment URLs or personal data.
+- Ask the user before pushing, opening a PR, merging, tagging, releasing, deploying, publishing, creating issues, or running commands against a real environment.
+- The UI follows `DESIGN.md` (if present); tokens live in TODO.
+- Invoke the skills in the "Companion skills" section yourself when the situation matches. For large or multi-file work, present a plan in Plan mode first. If the global agent config contradicts this file, this file takes precedence.
 
-## Skill bổ trợ
+## Companion skills
 
-| Skill | Vai trò | Khi nào gọi | Lệnh cài (Claude Code) |
+| Skill | Role | When to invoke | Install command (Claude Code) |
 |---|---|---|---|
-| `kessie-skills:proj` ([antialberteinstein/kessie-skills](https://github.com/antialberteinstein/kessie-skills)) | Quy trình dự án: kickoff · spec · design · issue/plan · build · ship · status | Yêu cầu khớp một chế độ (xem mục "Quy trình với AI agent") | `/plugin install kessie-skills --marketplace antialberteinstein/kessie-skills` |
-| `karpathy-guidelines` ([multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)) | Nghĩ trước khi code · đơn giản trước · sửa đúng chỗ · định nghĩa "xong" bằng tiêu chí kiểm chứng được | Trước khi viết, review hoặc refactor code | `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills` |
+| `kessie-skills:proj` ([antialberteinstein/kessie-skills](https://github.com/antialberteinstein/kessie-skills)) | Project workflow: kickoff · spec · design · issue/plan · build · ship · status | A request matches a mode (see "Working with the AI agent") | `/plugin install kessie-skills --marketplace antialberteinstein/kessie-skills` |
+| `karpathy-guidelines` ([multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)) | Think before coding · simplicity first · surgical changes · define "done" with verifiable criteria | Before writing, reviewing or refactoring code | `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills` |
 
-- **Agent tự gọi skill** trong bảng bằng Skill tool ngay khi tình huống khớp cột "Khi nào gọi", trước khi làm phần việc đó, và nói một dòng "Dùng skill X để …". Không chờ người dùng gõ lệnh, không hỏi xin phép chỉ để gọi skill. Tự gọi skill không thay cho việc hỏi trước các thao tác ra bên ngoài.
-- Thêm skill vào bảng (ví dụ skill của stack sau ADR) thì luôn điền cột "Khi nào gọi" bằng tình huống cụ thể.
-- **Đầu mỗi phiên**, kiểm tra từng skill trong bảng có nằm trong danh sách skill khả dụng của agent không. Thiếu skill nào thì **gợi ý** người dùng lệnh cài ở cột cuối, một lần mỗi phiên. **Không tự cài**, không sửa settings của người dùng.
-- Khi skill chưa được cài, vẫn làm theo nguyên tắc ở cột "Vai trò".
+- **The agent invokes the skills** in the table itself with the Skill tool as soon as the situation matches the "When to invoke" column, before doing that part of the work, and says one line: "Using skill X to …". Don't wait for the user to type a command, and don't ask permission just to invoke a skill. Self-invocation doesn't replace asking first for outward-facing actions.
+- When adding a skill to the table (e.g. the stack's skill after the ADR), always fill the "When to invoke" column with a concrete situation.
+- **At the start of each session**, check whether each skill in the table is in the agent's list of available skills. For any missing skill, **suggest** the install command in the last column to the user, once per session. **Never install it yourself**, and never edit the user's settings.
+- While a skill isn't installed, still follow the principles in its "Role" column.
 
-## Git và PR
+## Git and PRs
 
-- Conventional commits; nhánh `feat/<issue>-…`, `fix/<issue>-…`, `docs/…`, `ci/…`, `chore/…`.
-- **Không ghi attribution của AI:** không thêm dòng `Co-Authored-By` vào commit; không thêm "Generated with Claude Code" (hay dòng tương tự) vào issue, mô tả PR và bình luận PR. Quy tắc này được ưu tiên hơn mặc định của agent.
-- PR theo .github/PULL_REQUEST_TEMPLATE.md. `Closes #N` chỉ khi đã xác minh; nếu không dùng `Refs #N` và nêu phần chưa xác minh.
-- Chạy kiểm tra trước khi push; CI xanh trước khi merge.
+- Conventional commits; branches `feat/<issue>-…`, `fix/<issue>-…`, `docs/…`, `ci/…`, `chore/…`.
+- **No AI attribution:** never add a `Co-Authored-By` line to commits; never add "Generated with Claude Code" (or similar) to issues, PR descriptions or PR comments. This rule takes precedence over the agent's defaults.
+- PRs follow .github/PULL_REQUEST_TEMPLATE.md. `Closes #N` only when verified; otherwise use `Refs #N` and state what is unverified.
+- Run the checks before pushing; CI green before merging.

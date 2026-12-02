@@ -1,28 +1,28 @@
-# ship — Kiểm chứng, bảo mật, phát hành
+# ship — Verification, security, release
 
-Tham số (phần sau tên chế độ):
-- `verify [#issue]` → kiểm chứng thay đổi hoặc milestone: `references/qa.md`, `references/qa-templates.md`.
-- `security` → review bảo mật diff hoặc milestone: `references/security.md`.
-- `release X.Y.Z` → cổng trước release rồi trình tự phát hành: `references/release.md`.
-- Trống → hỏi người dùng muốn làm phần nào.
+Arguments (after the mode name):
+- `verify [#issue]` → verify a change or milestone: `references/qa.md`, `references/qa-templates.md`.
+- `security` → security review of a diff or milestone: `references/security.md`.
+- `release X.Y.Z` → pre-release gate, then the release sequence: `references/release.md`.
+- Empty → ask the user which part they want.
 
 
-## Cổng trước khi phát hành
+## Pre-release gate
 
-- [ ] CI trên nhánh chính xanh.
-- [ ] Mọi AC của milestone có bằng chứng, hoặc được ghi là chưa xác minh.
-- [ ] Review bảo mật cho các thay đổi trong milestone.
-- [ ] Thay đổi lên môi trường thật (migration, rules, cấu hình) đã được người dùng áp dụng và kiểm tra chỉ đọc.
-- [ ] Audit dependency không có cảnh báo mới chưa được ghi nhận (gợi ý người dùng gọi `/kessie-skills:proj deps`).
-- [ ] Script kiểm tra đạt:
+- [ ] CI on the main branch is green.
+- [ ] Every AC in the milestone has evidence, or is recorded as unverified.
+- [ ] Security review of the milestone's changes.
+- [ ] Changes to the real environment (migrations, rules, config) have been applied by the user and checked read-only.
+- [ ] Dependency audit shows no new, unacknowledged warnings (suggest the user invoke `/kessie-skills:proj deps`).
+- [ ] The check script passes:
   ```bash
-  <skill-dir>/scripts/check-release-ready.sh X.Y.Z <repo>   # chỉ đọc: version đồng bộ, CHANGELOG, README, tag, cây sạch, nhánh chính khớp remote
+  <skill-dir>/scripts/check-release-ready.sh X.Y.Z <repo>   # read-only: versions in sync, CHANGELOG, README, tag, clean tree, main branch matches remote
   ```
 
-## Trình tự phát hành (chi tiết và theo loại dự án ở `references/release.md`)
+## Release sequence (details and per project type in `references/release.md`)
 
-PR `chore(release): X.Y.Z` → người dùng merge → `git tag -a vX.Y.Z` trên `main` → `gh release create vX.Y.Z --verify-tag [--prerelease]` (ghi chú lấy từ CHANGELOG) → kênh phát hành theo loại dự án (bản cài + checksum · deploy · publish lên registry) → kiểm chứng trên chính artifact hoặc bản deploy đó → báo cáo.
+PR `chore(release): X.Y.Z` → the user merges → `git tag -a vX.Y.Z` on `main` → `gh release create vX.Y.Z --verify-tag [--prerelease]` (notes taken from the CHANGELOG) → the release channel for the project type (installer + checksum · deploy · publish to a registry) → verify on that very artifact or deploy → report.
 
-Không di chuyển hay dùng lại tag; phát hành sai thì ra bản patch mới.
+Never move or reuse a tag; if a release is wrong, ship a new patch release.
 
-Dùng kèm: `karpathy-guidelines`; skill phát hành theo stack nếu đã cài.
+Use alongside: `karpathy-guidelines`; the stack's release skill if installed.

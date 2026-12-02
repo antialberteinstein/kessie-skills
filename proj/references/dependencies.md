@@ -1,18 +1,17 @@
-# Quản lý dependency
+# Dependency management
 
 
-**Dependabot** (`/kessie-skills:proj kickoff` › repo-setup đã tạo): mỗi tuần, giới hạn số PR, gom nhóm các gói đi cùng nhau, `ignore` major của các gói do framework ghim phiên bản.
+**Dependabot** (created by `/kessie-skills:proj kickoff` › repo-setup): weekly, with a PR limit, grouping packages that move together, and `ignore` on majors of framework-pinned packages.
 
-Triage một PR cập nhật:
+Triaging an update PR:
 
-| Tình huống | Đề xuất (người dùng duyệt) |
+| Situation | Proposal (the user approves) |
 |---|---|
-| Patch hoặc minor của thư viện thuần, CI xanh | Merge |
-| Gói native hoặc plugin của framework, nằm trong dải tương thích (kiểm bằng công cụ của framework, ví dụ `npx expo install --check`, `flutter pub outdated`) | Merge, ghi chú cần build lại |
-| Gói do framework ghim, vượt dải tương thích | Đóng kèm bình luận "nâng cùng framework", thêm rule `ignore` |
-| CI đỏ | Đọc log. Sửa nhỏ thì làm PR riêng; nếu không thì đóng và tạo issue |
+| Patch or minor of a pure library, CI green | Merge |
+| A native package or framework plugin within the compatible range (check with the framework's tool, e.g. `npx expo install --check`, `flutter pub outdated`) | Merge, note that a rebuild is needed |
+| A framework-pinned package beyond the compatible range | Close with the comment "upgrade together with the framework", add an `ignore` rule |
+| CI red | Read the log. If the fix is small, do it in a separate PR; otherwise close and create an issue |
 
-**Nâng framework hoặc SDK** (issue `[Chore]` riêng): đọc release notes → dùng công cụ nâng cấp chính thức → rà các chỗ trong code import nội bộ thư viện (ghi trong mục "Điểm dễ hỏng" của CLAUDE.md) → chạy đủ cổng kiểm tra và build → audit lại → CHANGELOG "Bảo trì" và "Ghi chú nâng cấp" → kiểm chứng trên thiết bị bằng bản build mới.
+**Upgrading the framework or SDK** (its own `[Chore]` issue): read the release notes → use the official upgrade tool → review the places in the code that import library internals (listed under "Fragile spots" in CLAUDE.md) → run all quality gates and the build → re-audit → CHANGELOG "Maintenance" and "Upgrade notes" → verify on a device with the new build.
 
-**Audit:** chạy `npm audit --omit=dev`, `pip-audit`, `cargo audit`… mỗi lần release. Cảnh báo không có bản vá tương thích thì ghi vào `docs/SECURITY.md` (advisory, đường lây, lý do chấp nhận tạm thời). **Không dùng `audit fix --force`** khi nó đề xuất hạ cấp framework. Cảnh báo mới ở dependency runtime thì tạo issue.
-
+**Audit:** run `npm audit --omit=dev`, `pip-audit`, `cargo audit`… at every release. Warnings with no compatible patch go into `docs/SECURITY.md` (advisory, exposure path, reason for temporary acceptance). **Never use `audit fix --force`** when it proposes downgrading the framework. New warnings in runtime dependencies get an issue.

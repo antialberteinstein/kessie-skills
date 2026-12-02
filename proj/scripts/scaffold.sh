@@ -15,8 +15,8 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$target" ] || { echo "Cách dùng: $0 <target-dir> [--name \"Tên dự án\"] [--apply]" >&2; exit 2; }
-[ -d "$target" ] || { echo "Thư mục đích không tồn tại: $target" >&2; exit 2; }
+[ -n "$target" ] || { echo "Usage: $0 <target-dir> [--name \"Project Name\"] [--apply]" >&2; exit 2; }
+[ -d "$target" ] || { echo "Target directory does not exist: $target" >&2; exit 2; }
 [ -n "$name" ] || name="$(basename "$(cd "$target" && pwd)")"
 today="$(date +%Y-%m-%d)"
 esc() { printf '%s' "$1" | sed -e 's/[\/&|]/\\&/g'; }
@@ -28,21 +28,21 @@ while IFS= read -r file; do
   rel="$(printf '%s' "$rel" | sed -E 's#(^|/)dot-#\1.#g')"
   dest="$target/$rel"
   if [ -e "$dest" ]; then
-    echo "  = giữ nguyên  $rel (đã tồn tại)"; skipped=$((skipped + 1)); continue
+    echo "  = kept         $rel (already exists)"; skipped=$((skipped + 1)); continue
   fi
   if [ "$apply" -eq 1 ]; then
     mkdir -p "$(dirname "$dest")"
     sed -e "s|{{PROJECT_NAME}}|$(esc "$name")|g" -e "s|{{DATE}}|$today|g" "$file" > "$dest"
-    echo "  + đã tạo     $rel"
+    echo "  + created      $rel"
   else
-    echo "  + sẽ tạo     $rel"
+    echo "  + would create $rel"
   fi
   created=$((created + 1))
 done < <(find "$src" -type f | sort)
 
 echo
 if [ "$apply" -eq 1 ]; then
-  echo "Đã tạo $created file, giữ nguyên $skipped file. Tìm 'TODO' trong các file mới để điền nội dung."
+  echo "Created $created files, kept $skipped files. Search the new files for 'TODO' to fill in the content."
 else
-  echo "Chạy thử: $created file sẽ được tạo, $skipped file đã tồn tại sẽ được giữ nguyên. Thêm --apply để ghi."
+  echo "Dry run: $created files would be created, $skipped existing files would be kept. Add --apply to write."
 fi

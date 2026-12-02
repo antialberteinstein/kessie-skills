@@ -1,28 +1,28 @@
-# Áp dụng DESIGN.md theo stack
+# Applying DESIGN.md per stack
 
-DESIGN.md có frontmatter YAML: `colors` (tên → hex), `typography` (tên → fontFamily, fontSize, fontWeight, lineHeight, letterSpacing), `rounded`, `spacing`, `components` (tên → thuộc tính tham chiếu token dạng `"{colors.primary}"`). Phần thân mô tả Overview, Colors, Typography, Layout, Elevation, Components, Responsive và Do's/Don'ts. Đọc cả hai: frontmatter là số liệu, phần thân là quy tắc dùng.
+DESIGN.md has YAML frontmatter: `colors` (name → hex), `typography` (name → fontFamily, fontSize, fontWeight, lineHeight, letterSpacing), `rounded`, `spacing`, `components` (name → properties referencing tokens like `"{colors.primary}"`). The body describes Overview, Colors, Typography, Layout, Elevation, Components, Responsive and Do's/Don'ts. Read both: the frontmatter is the numbers, the body is the usage rules.
 
-## Ánh xạ token
+## Token mapping
 
-| Stack | File token (một nguồn) | Cách dùng |
+| Stack | Token file (single source) | Usage |
 |---|---|---|
-| Web + CSS | `src/styles/tokens.css`: `:root { --color-primary: …; --radius-md: …; --space-4: … }` và `[data-theme="dark"] { … }` hoặc `@media (prefers-color-scheme: dark)` | Component dùng `var(--color-primary)` |
-| Tailwind v4 | `@theme { --color-primary: …; --radius-md: …; --font-sans: … }` trong CSS chính | Class `bg-primary`, `rounded-md` sinh từ token |
-| Tailwind v3 | `tailwind.config` → `theme.extend.colors/borderRadius/spacing/fontFamily` đọc từ một module token | Như trên |
-| React Native / Expo | `src/ui/theme.ts`: `export const light = {…}; export const dark = {…}` + hook (`useTheme()`) | `StyleSheet` lấy màu từ hook; không hardcode hex trong màn hình |
-| Flutter | `lib/theme/tokens.dart` → `ColorScheme`, `TextTheme`, `ThemeData(useMaterial3: true)` cho sáng và tối | `Theme.of(context).colorScheme.primary` |
+| Web + CSS | `src/styles/tokens.css`: `:root { --color-primary: …; --radius-md: …; --space-4: … }` and `[data-theme="dark"] { … }` or `@media (prefers-color-scheme: dark)` | Components use `var(--color-primary)` |
+| Tailwind v4 | `@theme { --color-primary: …; --radius-md: …; --font-sans: … }` in the main CSS | Classes `bg-primary`, `rounded-md` generated from tokens |
+| Tailwind v3 | `tailwind.config` → `theme.extend.colors/borderRadius/spacing/fontFamily` read from a token module | As above |
+| React Native / Expo | `src/ui/theme.ts`: `export const light = {…}; export const dark = {…}` + a hook (`useTheme()`) | `StyleSheet` takes colors from the hook; no hardcoded hex in screens |
+| Flutter | `lib/theme/tokens.dart` → `ColorScheme`, `TextTheme`, `ThemeData(useMaterial3: true)` for light and dark | `Theme.of(context).colorScheme.primary` |
 | SwiftUI | Asset catalog Color Set (Any/Dark) + `extension Color` + `Font` helpers | `Color.brandPrimary` |
 | Jetpack Compose | `ui/theme/Color.kt`, `Type.kt`, `Shape.kt` → `MaterialTheme(colorScheme, typography, shapes)` | `MaterialTheme.colorScheme.primary` |
 
-Quy ước tên: giữ tên token của DESIGN.md (`primary`, `ink`, `canvas`, `body-md`, `rounded.lg`) để đối chiếu dễ. Token dạng `{colors.x}` trong `components` được giải thành biến tương ứng.
+Naming convention: keep DESIGN.md's token names (`primary`, `ink`, `canvas`, `body-md`, `rounded.lg`) so they are easy to cross-check. Tokens like `{colors.x}` in `components` resolve to the matching variable.
 
-## Checklist áp dụng
+## Application checklist
 
-- [ ] Một file token; không có hex hay kích thước cứng trong component (grep `#[0-9a-fA-F]{6}` ngoài file token).
-- [ ] Theme sáng và tối (tối được người dùng duyệt nếu là bản suy ra).
-- [ ] Font: license hợp lệ, có fallback, hiển thị đúng tiếng Việt có dấu (nếu UI tiếng Việt).
-- [ ] Tương phản đạt WCAG AA (`contrast.mjs`). Trạng thái focus nhìn thấy được.
-- [ ] Vùng chạm ≥ 44pt trên mobile; quy tắc responsive trong DESIGN.md được áp dụng.
-- [ ] Trang style guide hiển thị màu, chữ, nút, input, thẻ ở cả hai theme.
-- [ ] Ảnh trước/sau (sáng/tối, mobile/desktop) đính vào PR.
-- [ ] Không dùng logo, tên, minh hoạ hay font độc quyền của thương hiệu gốc.
+- [ ] One token file; no hardcoded hex or sizes in components (grep `#[0-9a-fA-F]{6}` outside the token file).
+- [ ] Light and dark themes (dark approved by the user if it was derived).
+- [ ] Fonts: valid license, with fallbacks, rendering Vietnamese diacritics correctly (if the UI is in Vietnamese).
+- [ ] Contrast meets WCAG AA (`contrast.mjs`). Focus states are visible.
+- [ ] Touch targets ≥ 44pt on mobile; DESIGN.md's responsive rules are applied.
+- [ ] A style guide page shows colors, type, buttons, inputs, cards in both themes.
+- [ ] Before/after screenshots (light/dark, mobile/desktop) attached to the PR.
+- [ ] No logo, name, illustrations or proprietary fonts of the original brand.

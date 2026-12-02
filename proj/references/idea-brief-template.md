@@ -1,29 +1,29 @@
-# Idea brief — <Tên dự án>
+# Idea brief — <Project name>
 
-**Ngày:** YYYY-MM-DD · **Người quyết định:** <người dùng>
+**Date:** YYYY-MM-DD · **Decision maker:** <user>
 
-## Vấn đề
-<Ai, trong tình huống nào, đang gặp khó gì, hiện giải quyết ra sao.>
+## Problem
+<Who, in what situation, is struggling with what, and how they handle it today.>
 
-## Người dùng đích
-<1–2 persona ngắn. Một người dùng hay nhiều người dùng chung dữ liệu?>
+## Target users
+<1–2 short personas. A single user, or many users sharing data?>
 
-## Phạm vi v1 (tối đa 3–5 khả năng)
-1. Người dùng có thể …
+## v1 scope (3–5 capabilities at most)
+1. The user can …
 2. …
 
-## Ngoài phạm vi v1
+## Out of scope for v1
 - …
 
-## Ràng buộc
-- Nền tảng: <iOS/Android/web/desktop>
-- Dữ liệu nhạy cảm: <có/không, loại>
-- Offline / đa thiết bị / realtime: <…>
-- Ngôn ngữ, tiền tệ, múi giờ: <…>
-- Ngân sách dịch vụ: <miễn phí / ≤ X/tháng>, thời gian: <…>
+## Constraints
+- Platforms: <iOS/Android/web/desktop>
+- Sensitive data: <yes/no, what kind>
+- Offline / multi-device / realtime: <…>
+- Language, currency, time zone: <…>
+- Service budget: <free / ≤ X/month>, timeline: <…>
 
-## Thước đo thành công
-- <Ví dụ: tự dùng hằng ngày trong 2 tuần không cần mở bảng tính.>
+## Success measures
+- <Example: I use it daily for 2 weeks without needing to open a spreadsheet.>
 
-## Câu hỏi còn mở
+## Open questions
 - …

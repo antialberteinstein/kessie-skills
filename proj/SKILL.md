@@ -1,73 +1,73 @@
 ---
 name: proj
-description: "Quy trình dự án cho một người làm cùng AI agent, mọi loại dự án và stack — khởi động, spec (người dùng chốt), DESIGN.md, tạo issue, build issue → PR, kiểm chứng, phát hành, trạng thái và bảo trì. Dùng khi người dùng muốn bắt đầu hoặc tiếp nhận dự án, mô tả/thảo luận tính năng, chọn giao diện, tạo issue hay lên kế hoạch, làm một issue, kiểm chứng hay phát hành, hỏi trạng thái hoặc bước tiếp theo — kể cả khi không gõ lệnh, nhất là khi CLAUDE.md dự án trỏ tới proj. Tham số: từ đầu là chế độ (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); trống thì gợi ý bước tiếp theo."
-argument-hint: "[(trống) | kickoff | spec | design | issue | plan | build | ship | status | report | triage | deps] …"
+description: "Project workflow for a solo developer working with an AI agent, for any project type and stack — kickoff, spec (the user decides), DESIGN.md, issue creation, building an issue → PR, verification, release, status and maintenance. Use when the user wants to start or adopt a project, describe or discuss a feature, choose a UI style, create issues or plan, work on an issue, verify or release, or asks about status or the next step — even without typing a command, especially when the project's CLAUDE.md points to proj. Arguments: the first word is the mode (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); empty suggests the next step."
+argument-hint: "[(empty) | kickoff | spec | design | issue | plan | build | ship | status | report | triage | deps] …"
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/project-snapshot.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/check-release-ready.sh *) Bash(${CLAUDE_SKILL_DIR}/scripts/design-md.sh list*) Bash(${CLAUDE_SKILL_DIR}/scripts/design-md.sh show *) Bash(${CLAUDE_SKILL_DIR}/scripts/contrast.mjs *)
 ---
 
-# proj — Quy trình dự án
+# proj — Project workflow
 
-Đầu vào: `$ARGUMENTS`. **Từ đầu tiên là chế độ, phần còn lại là tham số của chế độ.**
+Input: `$ARGUMENTS`. **The first word is the mode; the rest are the mode's arguments.**
 
-**Đang chạy trên Antigravity (agy, IDE, app)?** Đọc `references/antigravity.md` trước (cài bằng `agy plugin install` thì ở `~/.gemini/config/plugins/kessie-skills/proj/references/antigravity.md`): nó đổi các khái niệm Claude Code trong skill này (biến, tên lệnh, CLAUDE.md, Plan mode) sang Antigravity.
+**Running on Antigravity (agy, IDE, app)?** Read `references/antigravity.md` first (when installed with `agy plugin install` it is at `~/.gemini/config/plugins/kessie-skills/proj/references/antigravity.md`): it maps the Claude Code concepts in this skill (variables, command names, CLAUDE.md, Plan mode) to Antigravity.
 
-Thư mục skill: `${CLAUDE_SKILL_DIR}`. Trong các file `references/`, `<skill-dir>` nghĩa là thư mục này. Đường dẫn `references/…`, `scripts/…`, `templates/…` đều tính từ thư mục này.
+Skill directory: `${CLAUDE_SKILL_DIR}`. In the `references/` files, `<skill-dir>` means this directory. Paths `references/…`, `scripts/…`, `templates/…` are relative to this directory.
 
-Tên lệnh phụ thuộc cách cài: `/kessie-skills:proj` khi cài dạng plugin, `/proj` khi cài bằng `install.sh`. Các file `references/` viết `/kessie-skills:proj`; khi gợi ý lệnh cho người dùng, dùng đúng tên đang được gọi.
+The command name depends on how it was installed: `/kessie-skills:proj` when installed as a plugin, `/proj` when installed with `install.sh`. The `references/` files write `/kessie-skills:proj`; when suggesting commands to the user, use the name actually being invoked.
 
-## Định tuyến
+## Routing
 
-Chỉ đọc file của chế độ đang chạy và các file mà nó trỏ tới; không đọc trước các chế độ khác.
+Read only the file for the mode being run and the files it points to; don't read other modes ahead of time.
 
-| Chế độ | Đọc | Tham số |
+| Mode | Read | Arguments |
 |---|---|---|
-| *(trống)* hoặc `next` | §Bước tiếp theo bên dưới | — |
-| `kickoff` | `references/modes/kickoff.md` | `<ý tưởng>` · `tiếp nhận <repo>` |
-| `spec` | `references/modes/spec.md` | `<mô tả>` · `thảo luận <chủ đề>` · `inbox` · `xem [module]` |
-| `design` | `references/modes/design.md` | `list [từ khoá]` · `<tên mẫu>` · `custom` · `apply` |
-| `issue` | `references/modes/lead.md` §2a | `<mô tả>` |
+| *(empty)* or `next` | §Next step below | — |
+| `kickoff` | `references/modes/kickoff.md` | `<idea>` · `adopt <repo>` |
+| `spec` | `references/modes/spec.md` | `<description>` · `discuss <topic>` · `inbox` · `view [module]` |
+| `design` | `references/modes/design.md` | `list [keyword]` · `<template name>` · `custom` · `apply` |
+| `issue` | `references/modes/lead.md` §2a | `<description>` |
 | `plan` | `references/modes/lead.md` §2–3 | `[milestone]` |
-| `build` | `references/modes/build.md` | `<#issue>` · `<mô tả>` |
+| `build` | `references/modes/build.md` | `<#issue>` · `<description>` |
 | `ship` | `references/modes/ship.md` | `verify [#issue]` · `security` · `release X.Y.Z` |
 | `status` | `references/modes/lead.md` §1 | — |
 | `report` | `references/modes/lead.md` §5 | — |
 | `triage` | `references/modes/lead.md` §4 | `[#issue]` |
 | `deps` | `references/dependencies.md` | — |
 
-Từ đầu tiên không khớp chế độ nào: coi toàn bộ đầu vào là mô tả, đoán chế độ phù hợp (thường là `spec`, `issue` hoặc `build`) và **hỏi lại người dùng** trước khi làm.
+If the first word matches no mode: treat the whole input as a description, guess the fitting mode (usually `spec`, `issue` or `build`) and **ask the user** before doing anything.
 
-## Tự gọi skill (người dùng không cần gõ lệnh)
+## Self-invocation (the user doesn't need to type commands)
 
-Agent tự gọi skill này bằng Skill tool, tham số là `<chế độ> <tham số>`:
+The agent invokes this skill itself with the Skill tool, with arguments `<mode> <arguments>`:
 
-- Yêu cầu của người dùng khớp rõ một chế độ thì gọi luôn chế độ đó và nói một dòng "Dùng proj `<chế độ>` để …". Ví dụ: "có ý tưởng app X" → `kickoff X`; "thêm tính năng lọc" → `spec thêm tính năng lọc`; "làm issue #12" → `build #12`; "giờ làm gì tiếp" → trống. Không chắc chế độ nào thì hỏi lại.
-- Trong file chế độ, chỗ ghi "người dùng gọi" hoặc "gợi ý người dùng gọi `/kessie-skills:proj <chế độ>`" nghĩa là: hỏi người dùng có muốn sang bước đó không; người dùng đồng ý thì agent tự gọi chế độ đó, không bắt gõ lại. **Không tự chuyển giai đoạn khi người dùng chưa đồng ý**: cổng duyệt giữ nguyên.
-- Trong lúc làm, tự gọi các skill ở mục "Skill bổ trợ" của CLAUDE.md dự án khi tình huống khớp cột "Khi nào gọi", trước khi làm phần việc đó.
-- Tự gọi skill không thay cho việc hỏi trước các thao tác ở §Nguyên tắc chung.
+- When the user's request clearly matches a mode, invoke that mode right away and say one line: "Using proj `<mode>` to …". Examples: "I have an idea for app X" → `kickoff X`; "add a filter feature" → `spec add a filter feature`; "work on issue #12" → `build #12`; "what should I do next" → empty. If unsure which mode, ask.
+- In the mode files, wherever it says "the user invokes" or "suggest the user invoke `/kessie-skills:proj <mode>`", it means: ask the user whether they want to move to that step; if they agree, the agent invokes that mode itself without making them retype it. **Never move to another phase without the user's agreement**: the approval gates stay in place.
+- While working, invoke the skills in the "Companion skills" section of the project's CLAUDE.md when the situation matches the "When to invoke" column, before doing that part of the work.
+- Self-invocation does not replace asking first for the actions listed in §General rules.
 
-## Bước tiếp theo (khi không có chế độ)
+## Next step (when no mode is given)
 
-1. Chạy `${CLAUDE_SKILL_DIR}/scripts/project-snapshot.sh .` (chỉ đọc).
-2. Đối chiếu theo thứ tự, dừng ở dòng đầu tiên khớp:
+1. Run `${CLAUDE_SKILL_DIR}/scripts/project-snapshot.sh .` (read-only).
+2. Check in order and stop at the first row that matches:
 
-| Tình trạng | Đề xuất |
+| State | Proposal |
 |---|---|
-| Chưa có `docs/RequirementsOutline.md`, hoặc chưa có CLAUDE.md / CI | `/kessie-skills:proj kickoff …` (repo có sẵn code thì `kickoff tiếp nhận .`) |
-| `docs/spec-inbox.md` còn mục "Chưa xử lý" | `/kessie-skills:proj spec inbox` |
-| Module đã duyệt có AC chưa thành issue, hoặc chưa có milestone | `/kessie-skills:proj plan` |
-| PR đang mở có CI đỏ hoặc review chưa trả lời | `/kessie-skills:proj build <#issue của PR>` |
-| Còn issue mở trong milestone hiện tại | `/kessie-skills:proj build <#issue nhỏ nhất không bị chặn>` |
-| Milestone đã đóng hết issue, `[Unreleased]` có nội dung | `/kessie-skills:proj ship verify`, sau đó `ship release X.Y.Z` |
-| PR Dependabot mở quá 7 ngày | `/kessie-skills:proj deps` |
-| Không còn gì | `/kessie-skills:proj spec` để lên tính năng tiếp theo |
+| No `docs/RequirementsOutline.md` yet, or no CLAUDE.md / CI yet | `/kessie-skills:proj kickoff …` (if the repo already has code: `kickoff adopt .`) |
+| `docs/spec-inbox.md` still has "Open" items | `/kessie-skills:proj spec inbox` |
+| An approved module has AC not yet turned into issues, or there is no milestone yet | `/kessie-skills:proj plan` |
+| An open PR has red CI or unanswered review comments | `/kessie-skills:proj build <#issue of the PR>` |
+| Open issues remain in the current milestone | `/kessie-skills:proj build <#smallest unblocked issue>` |
+| The milestone's issues are all closed and `[Unreleased]` has content | `/kessie-skills:proj ship verify`, then `ship release X.Y.Z` |
+| A Dependabot PR has been open more than 7 days | `/kessie-skills:proj deps` |
+| Nothing left | `/kessie-skills:proj spec` to plan the next feature |
 
-3. Trả lời ngắn: tình trạng hiện tại (3–5 dòng), **một** bước đề xuất kèm lý do, tối đa 2 phương án thay thế. Hỏi người dùng có làm bước đó không; đồng ý thì tự gọi chế độ tương ứng.
+3. Answer briefly: current state (3–5 lines), **one** proposed step with the reason, at most 2 alternatives. Ask the user whether to take that step; if they agree, invoke the matching mode yourself.
 
-## Nguyên tắc chung (mọi chế độ)
+## General rules (all modes)
 
-- **Spec là của người dùng.** Agent đề xuất, người dùng chốt; không tự sửa spec đã duyệt.
-- Mọi thay đổi đi qua issue → nhánh → PR → CI. `Closes #N` chỉ khi đã xác minh; nếu chưa thì `Refs #N` và nêu phần chưa xác minh.
-- **Hỏi trước** khi push, mở PR, merge, gắn tag, release, deploy, publish, tạo/đóng issue, xoá file hay nhánh, chạy lệnh lên môi trường thật.
-- Mỗi yêu cầu dẫn tới thay đổi trong repo được ghi một mục vào `prompts/LOG.md` (cùng PR). Không thêm `Co-Authored-By` vào commit, không thêm "Generated with Claude Code" vào issue, mô tả PR, bình luận PR.
-- Chỉ tuyên bố những gì đã chạy và quan sát được. Môi trường giả lập không thay thế môi trường thật.
-- Luôn áp dụng `karpathy-guidelines` và **tự gọi** (Skill tool) các skill trong mục "Skill bổ trợ" của CLAUDE.md dự án khi tình huống khớp, không chờ người dùng gõ lệnh. Skill nào chưa có trong danh sách skill khả dụng thì gợi ý người dùng lệnh cài (ví dụ `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills`), không tự cài. Việc lớn hoặc nhiều file thì dùng Plan mode trước. CLAUDE.md của dự án được ưu tiên hơn cấu hình agent toàn cục.
+- **The spec belongs to the user.** The agent proposes, the user decides; never edit an approved spec on your own.
+- Every change goes through issue → branch → PR → CI. `Closes #N` only when verified; otherwise `Refs #N` and state what is unverified.
+- **Ask first** before pushing, opening a PR, merging, tagging, releasing, deploying, publishing, creating/closing issues, deleting files or branches, or running commands against a real environment.
+- Every request that leads to a change in the repo gets an entry in `prompts/LOG.md` (in the same PR). Never add `Co-Authored-By` to commits, and never add "Generated with Claude Code" to issues, PR descriptions or PR comments.
+- Claim only what you have run and observed. A simulated environment does not replace the real one.
+- Always apply `karpathy-guidelines` and **invoke yourself** (Skill tool) the skills in the "Companion skills" section of the project's CLAUDE.md when the situation matches, without waiting for the user to type a command. If a skill is not in the list of available skills, suggest the install command to the user (e.g. `/plugin install andrej-karpathy-skills --marketplace multica-ai/andrej-karpathy-skills`); don't install it yourself. For large or multi-file work, use Plan mode first. The project's CLAUDE.md takes precedence over the agent's global configuration.

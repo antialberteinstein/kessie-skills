@@ -1,153 +1,153 @@
 ---
 name: setup-project
-description: Phân tích project hiện tại rồi đề xuất và cài plugin, skill, agent và MCP ở scope project, kèm gợi ý thêm tìm trên web (tối giản trước, rồi mở rộng theo chức năng)
+description: Analyze the current project, then propose and install project-scoped plugins, skills, agents and MCP servers, plus extra suggestions found on the web (minimal first, then expanded by function)
 disable-model-invocation: true
 ---
 
 # /setup-project
 
-Thiết lập Claude Code cho project trong thư mục hiện tại: chọn plugin, skill, agent và
-MCP phù hợp từ catalog, hỏi xác nhận, rồi cài vào `./.claude/` và `./.mcp.json`.
+Set up Claude Code for the project in the current directory: pick suitable plugins, skills, agents and
+MCP servers from the catalog, ask for confirmation, then install them into `./.claude/` and `./.mcp.json`.
 
-Ngoài catalog, skill còn tra cứu web để gợi ý thêm plugin, skill, MCP hợp với project
-(bước 4b): một danh sách tối giản trước, rồi một danh sách mở rộng theo chức năng.
+Beyond the catalog, the skill also searches the web to suggest more plugins, skills and MCP servers that fit the project
+(step 4b): a minimal list first, then an expanded list by function.
 
-Yêu cầu thêm của người dùng (có thể trống): $ARGUMENTS
-Ví dụ: `status`, `thêm ml`, `gỡ react`, `cập nhật`, `không gợi ý` (bỏ bước tra cứu web).
+The user's extra request (may be empty): $ARGUMENTS
+Examples: `status`, `add ml`, `remove react`, `update`, `no suggestions` (skip the web search step).
 
-Đường dẫn của skill này:
+Paths for this skill:
 - catalog: `${CLAUDE_SKILL_DIR}/catalog.md`
-- script ECC: `${CLAUDE_SKILL_DIR}/scripts/ecc-project.sh`
+- ECC script: `${CLAUDE_SKILL_DIR}/scripts/ecc-project.sh`
 
-## Phạm vi được phép
-- Chỉ ghi trong `./.claude/` và `./.mcp.json` của project. Không sửa `~/.claude/`,
-  `~/.claude.json`, `CLAUDE.md` gốc của project hay bất kỳ file nào khác.
-- Không ghi token hay key cố định vào `.mcp.json`.
-- Chỉ cài những gì có trong catalog, hoặc mục ngoài catalog mà người dùng đã chọn đích
-  danh ở bước 4b. Thêm marketplace mới cho mục đã chọn được phép (`claude plugin
-  marketplace add` đăng ký marketplace ở máy).
-- Không chạy `sudo`. Thiếu công cụ hệ thống thì báo lệnh cài để người dùng tự chạy.
+## Allowed scope
+- Write only inside the project's `./.claude/` and `./.mcp.json`. Don't edit `~/.claude/`,
+  `~/.claude.json`, the project's root `CLAUDE.md` or any other file.
+- Never write hardcoded tokens or keys into `.mcp.json`.
+- Install only what is in the catalog, or out-of-catalog items the user picked by name
+  in step 4b. Adding a new marketplace for a picked item is allowed (`claude plugin
+  marketplace add` registers the marketplace on the machine).
+- Never run `sudo`. If a system tool is missing, report the install command for the user to run.
 
-## Quy trình
+## Process
 
-### 1. Đọc catalog
-Đọc toàn bộ catalog trước khi làm gì khác.
+### 1. Read the catalog
+Read the whole catalog before doing anything else.
 
-### 2. Khảo sát project
-Tìm các dấu hiệu mà catalog liệt kê, bằng cách đọc file chứ không đoán:
+### 2. Survey the project
+Look for the signals the catalog lists by reading files, not guessing:
 `package.json`, `tsconfig.json`, `pyproject.toml`, `requirements*.txt`, `setup.py`,
-`CMakeLists.txt`, `Cargo.toml`, `go.mod`, `Dockerfile`, `compose*.yml`, thư mục
-`tests/`, `migrations/`, `prisma/`. Với dependency, đọc đúng file khai báo; chỉ grep
-import khi không có file khai báo. Bỏ qua `node_modules/`, `.venv/`, `build/`, `dist/`.
+`CMakeLists.txt`, `Cargo.toml`, `go.mod`, `Dockerfile`, `compose*.yml`, the
+`tests/`, `migrations/`, `prisma/` directories. For dependencies, read the declaring file; only grep
+imports when there is no declaring file. Skip `node_modules/`, `.venv/`, `build/`, `dist/`.
 
-### 3. Đọc hiện trạng
-- `./.claude/settings.json` (khối `enabledPlugins`)
-- `bash <script ECC> status`
-- `claude plugin list` để biết plugin nào đã cài
-- `ls ~/.claude/skills ~/.claude/agents` để biết những gì đã có ở scope user
-- `./.mcp.json` (khối `mcpServers`) và `claude mcp list` để biết MCP nào đã có
+### 3. Read the current state
+- `./.claude/settings.json` (the `enabledPlugins` block)
+- `bash <ECC script> status`
+- `claude plugin list` to see which plugins are installed
+- `ls ~/.claude/skills ~/.claude/agents` to see what already exists at user scope
+- `./.mcp.json` (the `mcpServers` block) and `claude mcp list` to see which MCP servers already exist
 
-### 4. Đề xuất và chờ xác nhận
-Trình bày **một bảng**, mỗi dòng một thay đổi:
+### 4. Propose and wait for confirmation
+Present **one table**, one change per row:
 
-| Thay đổi | Thành phần | Dấu hiệu tìm thấy |
+| Change | Component | Signal found |
 |---|---|---|
 | + plugin | `pyright-lsp` | `pyproject.toml` |
-| + ECC | `pytorch-patterns`, `mle-reviewer` | `torch` trong `pyproject.toml` |
-| + MCP | `hf` | `transformers` trong `pyproject.toml` |
-| − ECC | `react-reviewer` | không còn `react` trong `package.json` |
+| + ECC | `pytorch-patterns`, `mle-reviewer` | `torch` in `pyproject.toml` |
+| + MCP | `hf` | `transformers` in `pyproject.toml` |
+| − ECC | `react-reviewer` | `react` no longer in `package.json` |
 
-Sau bảng, liệt kê:
-- các thành phần **bỏ qua vì đã có ở scope user**,
-- các **công cụ hệ thống còn thiếu** kèm lệnh cài,
-- đúng các lệnh sẽ chạy.
+After the table, list:
+- components **skipped because they already exist at user scope**,
+- **missing system tools** with install commands,
+- the exact commands that will run.
 
-Nếu catalog không có thay đổi nào, nói một câu như vậy rồi vẫn sang bước 4b.
+If the catalog yields no changes, say so in one sentence and still move on to step 4b.
 
-### 4b. Gợi ý thêm ngoài catalog (tra cứu web)
-Chạy ngay sau bảng của bước 4, trong cùng một lần trả lời. Áp dụng cả khi gọi kèm tham
-số nhóm (vd. `thêm ml`): khi đó chỉ gợi ý trong phạm vi nhóm đó. Bỏ qua nếu tham số có
-`không gợi ý`, hoặc yêu cầu chỉ là `status` hay `gỡ …`. Không có công cụ tìm kiếm web thì
-nói một câu và bỏ qua.
+### 4b. Suggestions beyond the catalog (web search)
+Run right after the step 4 table, in the same reply. This also applies when invoked with a
+preset argument (e.g. `add ml`): then suggest only within that preset. Skip it if the arguments include
+`no suggestions`, or the request is only `status` or `remove …`. If there is no web search tool,
+say so in one sentence and skip it.
 
-1. **Xác định nhu cầu** từ khảo sát ở bước 2: ngôn ngữ, framework, dịch vụ bên ngoài
-   (database, cloud, API), loại việc lặp lại (kiểm thử UI, theo dõi training, deploy,
-   xử lý dữ liệu). Bỏ nhu cầu mà catalog, thứ đã cài, hoặc Superpowers đã phủ.
-2. **Tìm kiếm web** cho từng nhu cầu, vd. `<framework> Claude Code plugin`,
-   `<dịch vụ> official MCP server`, `<stack> Claude Code skill`. Ưu tiên theo thứ tự:
-   marketplace `claude-plugins-official`; repo do chính nhà cung cấp dịch vụ phát hành;
-   tài liệu chính thức; repo cộng đồng được bảo trì tốt.
-3. **Xác minh bằng cách mở trang nguồn** (repo, README, tài liệu), không dựa vào đoạn
-   trích của kết quả tìm kiếm. Chỉ giữ mục:
-   - có commit trong khoảng 6 tháng gần đây và có giấy phép;
-   - có cách cài rõ ràng, lấy nguyên văn từ README hoặc tài liệu đã mở;
-   - không phải bản mirror hay fork không chính thức;
-   - không trùng thứ đã cài, Superpowers, catalog, hay mục "Không bao giờ đề xuất".
-   Dịch vụ có CLI tốt (vd. `gh`, `kaggle`) thì gợi ý CLI thay cho MCP.
-4. **Trình bày hai phần**, ngay dưới bảng của bước 4:
+1. **Identify needs** from the step 2 survey: languages, frameworks, external services
+   (databases, cloud, APIs), kinds of repeated work (UI testing, training tracking, deploys,
+   data processing). Drop needs already covered by the catalog, what's installed, or Superpowers.
+2. **Search the web** for each need, e.g. `<framework> Claude Code plugin`,
+   `<service> official MCP server`, `<stack> Claude Code skill`. Prefer, in order:
+   the `claude-plugins-official` marketplace; repos published by the service vendor itself;
+   official docs; well-maintained community repos.
+3. **Verify by opening the source page** (repo, README, docs), not by relying on the
+   search result snippet. Keep only items that:
+   - have commits within the last 6 months and a license;
+   - have a clear install method, quoted verbatim from the README or docs you opened;
+   - aren't an unofficial mirror or fork;
+   - don't duplicate what's installed, Superpowers, the catalog, or the "Never propose" section.
+   For services with a good CLI (e.g. `gh`, `kaggle`), suggest the CLI instead of an MCP server.
+4. **Present two parts**, right below the step 4 table:
 
-   **Tối giản (khuyên dùng)**: tối đa 3 mục, đủ cho phần lớn nhu cầu của project.
+   **Minimal (recommended)**: at most 3 items, enough for most of the project's needs.
 
-   | Loại | Tên | Vì sao (dấu hiệu trong project) | Nguồn | Lệnh cài |
+   | Type | Name | Why (signal in the project) | Source | Install command |
    |---|---|---|---|---|
-   | MCP | `…` | `…` trong `pyproject.toml` | [repo](…) | `claude mcp add --scope project …` |
+   | MCP | `…` | `…` in `pyproject.toml` | [repo](…) | `claude mcp add --scope project …` |
 
-   **Mở rộng theo chức năng**: mỗi chức năng một nhóm, 1–2 lựa chọn, nói rõ hai lựa
-   chọn khác nhau ở đâu để người dùng chọn.
+   **Expanded by function**: one group per function, 1–2 options each, stating clearly how the two
+   options differ so the user can choose.
 
-   | Chức năng | Lựa chọn | Khác nhau ở đâu | Nguồn |
+   | Function | Options | How they differ | Source |
    |---|---|---|---|
-   | Kiểm thử UI | `…` / `…` | `…` nhẹ hơn; `…` có ghi hình | [repo](…) / [repo](…) |
+   | UI testing | `…` / `…` | `…` is lighter; `…` records video | [repo](…) / [repo](…) |
 
-   Với mỗi mục, ghi rõ nếu nó chạy lệnh trên máy (MCP dạng stdio), cần token, hay gửi
-   dữ liệu ra dịch vụ bên ngoài. Không bịa tên hay lệnh: không tìm thấy lệnh cài thì ghi
-   "xem README". Không tìm được gì đáng gợi ý thì nói một câu như vậy.
+   For each item, state clearly whether it runs commands on the machine (stdio MCP), needs a token, or sends
+   data to an external service. Never invent names or commands: if no install command is found, write
+   "see README". If nothing is worth suggesting, say so in one sentence.
 
-Sau đó **dừng lại và chờ người dùng**: đồng ý với bảng catalog (có thể bỏ bớt dòng), và
-chọn đích danh mục nào ngoài catalog muốn cài. Không chọn thì không cài mục ngoài catalog
-nào. Chỉ làm những gì được đồng ý.
+Then **stop and wait for the user**: they agree to the catalog table (possibly dropping rows), and
+pick by name which out-of-catalog items to install. If they pick none, install no out-of-catalog
+items. Do only what was agreed.
 
-### 5. Thực hiện
-Plugin, mỗi plugin một lệnh:
+### 5. Carry it out
+Plugins, one command each:
 ```bash
 claude plugin install <plugin>@claude-plugins-official --scope project
 ```
-Với plugin chỉ cần bật lại (đã cài nhưng `enabledPlugins` đặt `false`), sửa
-`./.claude/settings.json` bằng `jq`, giữ nguyên các key khác.
+For a plugin that only needs re-enabling (installed but `enabledPlugins` set to `false`), edit
+`./.claude/settings.json` with `jq`, keeping the other keys intact.
 
-ECC, gộp trong một lệnh:
+ECC, combined into one command:
 ```bash
-bash <script ECC> -n add --skills a,b --agents c,d   # chạy thử trước
-bash <script ECC> add --skills a,b --agents c,d
-bash <script ECC> remove --skills x --agents y       # khi gỡ
+bash <ECC script> -n add --skills a,b --agents c,d   # dry run first
+bash <ECC script> add --skills a,b --agents c,d
+bash <ECC script> remove --skills x --agents y       # when removing
 ```
-Với yêu cầu `cập nhật`: đọc `status`, rồi chạy `add` lại đúng danh sách đó.
+For an `update` request: read `status`, then run `add` again with exactly that list.
 
-MCP, mỗi MCP một lệnh, đúng lệnh ghi trong catalog (lệnh này tạo hoặc cập nhật
+MCP servers, one command each, exactly as written in the catalog (this command creates or updates
 `./.mcp.json`):
 ```bash
-claude mcp add --scope project <tên> ...    # thêm
-claude mcp remove --scope project <tên>     # gỡ
+claude mcp add --scope project <name> ...    # add
+claude mcp remove --scope project <name>     # remove
 ```
-MCP đã có trong `./.mcp.json` thì bỏ qua, không thêm lại.
+If an MCP server is already in `./.mcp.json`, skip it; don't add it again.
 
-Mục ngoài catalog người dùng đã chọn ở bước 4b, dùng đúng lệnh đã ghi trong bảng:
-- Plugin: `claude plugin marketplace add <owner>/<repo>` nếu marketplace chưa có, rồi
+Out-of-catalog items the user picked in step 4b, using exactly the command written in the table:
+- Plugin: `claude plugin marketplace add <owner>/<repo>` if the marketplace isn't there yet, then
   `claude plugin install <plugin>@<marketplace> --scope project`.
-- MCP: `claude mcp add --scope project …`. Token đưa vào bằng `${BIẾN}`, không ghi cố định.
-- Skill lẻ: chép đúng thư mục skill từ repo nguồn (clone tạm, chép, xoá clone) vào
-  `./.claude/skills/<tên>/`, kèm file `SOURCE` ghi URL repo, commit và giấy phép.
+- MCP: `claude mcp add --scope project …`. Pass tokens as `${VAR}`, never hardcoded.
+- Single skill: copy exactly the skill directory from the source repo (temporary clone, copy, delete the clone) into
+  `./.claude/skills/<name>/`, with a `SOURCE` file recording the repo URL, commit and license.
 
-Cài xong, hỏi người dùng có muốn đưa các mục này vào catalog bằng
-`/kessie-skills:add-preset` để lần sau được đề xuất tự động không.
+Once installed, ask the user whether they want to add these items to the catalog with
+`/kessie-skills:add-preset` so they are proposed automatically next time.
 
-Lệnh nào lỗi thì dừng, báo nguyên văn lỗi, không thử cách khác.
+If a command fails, stop, report the error verbatim, and don't try another approach.
 
-### 6. Kiểm tra và báo cáo
-- In lại `enabledPlugins` của `./.claude/settings.json`, kết quả `status`, và danh sách
-  `mcpServers` của `./.mcp.json`.
-- Báo ngắn gọn đã thêm, gỡ những gì, tách riêng mục từ catalog và mục ngoài catalog.
-- Nhắc người dùng chạy `/reload-plugins` hoặc khởi động lại để nạp. Nếu có MCP mới,
-  nhắc rằng Claude Code sẽ hỏi duyệt MCP project ở lần khởi động tới.
-- Nếu project có git và `.claude/` hoặc `.mcp.json` chưa nằm trong `.gitignore`, hỏi
-  người dùng muốn commit cấu hình này hay bỏ qua. Không tự sửa `.gitignore`.
+### 6. Verify and report
+- Print `enabledPlugins` from `./.claude/settings.json`, the `status` output, and the
+  `mcpServers` list from `./.mcp.json`.
+- Briefly report what was added and removed, separating catalog items from out-of-catalog items.
+- Remind the user to run `/reload-plugins` or restart to load them. If there are new MCP servers,
+  remind them that Claude Code will ask to approve project MCP servers on the next start.
+- If the project uses git and `.claude/` or `.mcp.json` isn't in `.gitignore`, ask
+  the user whether they want to commit this config or ignore it. Never edit `.gitignore` yourself.

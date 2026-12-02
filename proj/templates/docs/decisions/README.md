@@ -1,32 +1,32 @@
-# Quyết định kiến trúc (ADR)
+# Architecture decisions (ADRs)
 
-Mỗi quyết định quan trọng là một file `NNNN-tieu-de-ngan.md` (đánh số tăng dần, không sửa nội dung sau khi "Chấp nhận" — muốn đổi thì viết ADR mới với trạng thái "Thay thế NNNN").
+Each important decision is a file `NNNN-short-title.md` (numbered in increasing order; don't edit the content once "Accepted" — to change it, write a new ADR with status "Supersedes NNNN").
 
-| # | Tiêu đề | Trạng thái | Ngày |
+| # | Title | Status | Date |
 |---|---|---|---|
-| 0001 | TODO: Chọn stack và mô hình backend | Đề xuất | {{DATE}} |
+| 0001 | TODO: Choose the stack and backend model | Proposed | {{DATE}} |
 
-## Mẫu
+## Template
 
 ```markdown
-# NNNN. <Tiêu đề>
+# NNNN. <Title>
 
-- Trạng thái: Đề xuất | Chấp nhận | Bị loại | Thay thế bởi NNNN
-- Ngày: YYYY-MM-DD · Người quyết định: <người dùng>
+- Status: Proposed | Accepted | Rejected | Superseded by NNNN
+- Date: YYYY-MM-DD · Decision maker: <user>
 
-## Bối cảnh
-<Vấn đề, ràng buộc (ngân sách, một người làm, nền tảng đích, dữ liệu nhạy cảm…).>
+## Context
+<The problem, constraints (budget, solo developer, target platforms, sensitive data…).>
 
-## Các phương án
-| Phương án | Ưu | Nhược | Chi phí/khóa nhà cung cấp |
+## Options
+| Option | Pros | Cons | Cost/vendor lock-in |
 |---|---|---|---|
 
-## Quyết định
-<Chọn gì. Một đoạn.>
+## Decision
+<What was chosen. One paragraph.>
 
-## Hệ quả
-- Được: …  · Mất: …  · Việc phải làm: …
-- Điều kiện xem xét lại: <khi nào mở lại quyết định này>
+## Consequences
+- Gains: …  · Losses: …  · Follow-up work: …
+- Review condition: <when to reopen this decision>
 ```
 
-Phương án **bị loại** cũng ghi lại (trạng thái "Bị loại") để agent không đề xuất lại.
+**Rejected** options are recorded too (status "Rejected") so the agent doesn't propose them again.
