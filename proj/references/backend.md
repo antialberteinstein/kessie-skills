@@ -18,7 +18,7 @@ Per-platform implementation lives in `references/authz-patterns.md` (Postgres/Su
 
 1. Read the data contract in the module breakdown. If it's missing, add it via `/kessie-skills:proj kickoff` › requirements.
 2. Write the new migration or rules following the platform's pattern.
-3. **Write the authorization tests before applying** (list in `references/authz-patterns.md` §Tests):
+3. **Write the authorization tests before applying** (list in `references/authz-patterns.md` §Minimum authorization test list):
    owner can read and write · other accounts can't read, update or delete · no cross-account references · anonymous is denied · constraints block invalid data · timestamps don't change on update or upsert · the migration re-runs safely if designed to be idempotent.
 4. Run on an **isolated DB or emulator** (Postgres container, Firebase emulator), **never** against the real environment.
 5. Hook the test suite into CI (the suite list must be explicit) and the README (local run command).

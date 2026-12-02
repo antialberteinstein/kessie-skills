@@ -34,6 +34,8 @@ Read only the file for the mode being run and the files it points to; don't read
 | `triage` | `references/modes/lead.md` §4 | `[#issue]` |
 | `deps` | `references/dependencies.md` | — |
 
+Projects scaffolded with version 0.8.0 or earlier use Vietnamese section names (e.g. "Skill bổ trợ", "Chưa xử lý") and the user may type the old Vietnamese arguments (`tiếp nhận`, `thảo luận`, `xem`); match sections and arguments by meaning.
+
 If the first word matches no mode: treat the whole input as a description, guess the fitting mode (usually `spec`, `issue` or `build`) and **ask the user** before doing anything.
 
 ## Self-invocation (the user doesn't need to type commands)
