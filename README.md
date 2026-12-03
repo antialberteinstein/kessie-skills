@@ -31,7 +31,7 @@
 | **[`disk-cleanup`](./disk-cleanup/SKILL.md)** | `/disk-cleanup` | > |
 | **[`harness-check`](./harness-check/SKILL.md)** | `/harness-check` | Audit Claude Code configuration (user and current project), report errors and overlaps, and propose fixes |
 | **[`issue-resolve`](./issue-resolve/SKILL.md)** | `/issue-resolve`, `/resolve-issue` | Resolve a GitHub issue end-to-end: fetch issue details, reproduce, implement fix, test, submit PR, and iterate on review feedback. |
-| **[`pr-review`](./pr-review/SKILL.md)** | `/pr-review`, `/pull-request-review` | Review or test a GitHub pull request. Inspects diffs, analyzes code quality, security, and test coverage, and provides actionable feedback. |
+| **[`pr-review`](./pr-review/SKILL.md)** | `/pr-review`, `/pull-request-review` | Review or test a GitHub pull request. Inspects diffs, analyzes code quality, security, and test coverage, and always posts the review on the PR as comments the author can act on. |
 | **[`proj`](./proj/SKILL.md)** | `/proj` | Project workflow for a solo developer working with an AI agent, for any project type and stack — kickoff, spec (the user decides), DESIGN.md, issue creation, building an issue → PR, verification, release, status and maintenance. Use when the user wants to start or adopt a project, describe or discuss a feature, choose a UI style, create issues or plan, work on an issue, verify or release, or asks about status or the next step — even without typing a command, especially when the project's CLAUDE.md points to proj. Arguments: the first word is the mode (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); empty suggests the next step. |
 | **[`run-python`](./run-python/SKILL.md)** | `/run-python` | Fix Python/pip environment errors by activating conda environment. Use when python or pip commands fail with environment/module errors. Automatically sources ~/.zshrc if condaon is not found, then activates conda ai environment. |
 | **[`setup-project`](./setup-project/SKILL.md)** | `/setup-project` | Analyze the current project, then propose and install project-scoped plugins, skills, agents and MCP servers, plus extra suggestions found on the web (minimal first, then expanded by function) |
@@ -173,6 +173,8 @@ Invoke with the pull request number or URL:
 **Supported Modes:**
 - **Code Review (Default)**: Inspects diff via `gh pr diff` and evaluates correctness, security, performance, quality, and test coverage.
 - **Local Testing**: Checks out PR branch locally (`gh pr checkout`) and executes tests (`npm test`, `pytest`, etc.) upon explicit user request.
+
+Either way, the review is always posted on the PR (a review body plus inline comments on the affected lines), so the PR author can see and act on it.
 
 ---
 
