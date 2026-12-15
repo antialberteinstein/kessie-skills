@@ -110,6 +110,13 @@ check "proj gives agy the absolute path (slash command has no path)" \
 check "antigravity.md says to run scripts outside the sandbox" grep -qi 'sandbox' "$ROOT/proj/references/antigravity.md"
 check "agy-delegate stops on agy's quota error"         grep -qF 'RESOURCE_EXHAUSTED' "$ROOT/agy-delegate/SKILL.md"
 check "agy-delegate records the quota reset in PLAN.md" grep -qF 'waiting for agy quota' "$ROOT/agy-delegate/SKILL.md"
+# agy >= 1.5.21 honors "skills": "./" in .claude-plugin/plugin.json and then ignores skills.json's exclude,
+# so the repo ships a native plugin.json (agy prefers it) that lists the Antigravity skills explicitly
+check "plugin.json (agy) lists every skill except skills.json's exclude" \
+  bash -c "diff <(jq -r '.skills[] | sub(\"^\\\\./\"; \"\")' \"$ROOT/plugin.json\" | sort) \
+                <(for f in \"$ROOT\"/*/SKILL.md; do d=\$(basename \$(dirname \$f)); jq -e --arg d \$d '.entries[0].exclude | index(\$d)' \"$ROOT/skills.json\" >/dev/null || echo \$d; done | sort)"
+check "plugin.json (agy) and .claude-plugin/plugin.json share name and version" \
+  bash -c "[ \"\$(jq -c '[.name, .version]' \"$ROOT/plugin.json\")\" = \"\$(jq -c '[.name, .version]' \"$ROOT/.claude-plugin/plugin.json\")\" ]"
 check "every skill sits exactly one level below the repo root" \
   bash -c "! find \"$ROOT\" -mindepth 3 -name SKILL.md -not -path '*/.git/*' | grep -q ."
 

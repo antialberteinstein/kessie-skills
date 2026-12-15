@@ -77,7 +77,7 @@ Skills are namespaced: `/kessie-skills:proj`, `/kessie-skills:issue-resolve`, `/
 
 ### Option C — Antigravity plugin (`agy`, IDE, app)
 
-Antigravity installs plugins straight from git. [`skills.json`](./skills.json) points it at the skill folders in the repo root (Antigravity only reads `skills/` by itself):
+Antigravity installs plugins straight from git. Its native manifest [`plugin.json`](./plugin.json) lists the skill folders in the repo root (Antigravity only reads `skills/` by itself). Current `agy` prefers it to `.claude-plugin/plugin.json`, whose `"skills": "./"` would load every skill; [`skills.json`](./skills.json) does the same job for older builds. A new skill for Antigravity goes in both; `tests/scripts-test.sh` checks they agree:
 
 ```bash
 agy plugin install https://github.com/antialberteinstein/kessie-skills
@@ -86,7 +86,7 @@ agy plugin list                       # kessie-skills · 5 skills
 
 The plugin goes to `~/.gemini/config/plugins/kessie-skills/` and is shared by the `agy` CLI, the Antigravity IDE and the app. Re-run the install command to update. Pick this or `install.sh gemini`, not both.
 
-Skills are not namespaced (`/proj`, `/issue-resolve`). `harness-check`, `setup-project` and `add-preset` edit Claude Code's config, and `agy-delegate` is for Claude to call agy, so `skills.json` leaves them out. `proj` reads [`proj/references/antigravity.md`](./proj/references/antigravity.md) to map Claude Code terms (`${CLAUDE_SKILL_DIR}`, Plan mode, `CLAUDE.md`) to Antigravity, and adds a one-line `GEMINI.md` (`@[CLAUDE.md](CLAUDE.md)`) so agy loads the project's CLAUDE.md.
+Skills are not namespaced (`/proj`, `/issue-resolve`). `harness-check`, `setup-project` and `add-preset` edit Claude Code's config, and `agy-delegate` is for Claude to call agy, so `plugin.json` and `skills.json` leave them out. `proj` reads [`proj/references/antigravity.md`](./proj/references/antigravity.md) to map Claude Code terms (`${CLAUDE_SKILL_DIR}`, Plan mode, `CLAUDE.md`) to Antigravity, and adds a one-line `GEMINI.md` (`@[CLAUDE.md](CLAUDE.md)`) so agy loads the project's CLAUDE.md.
 
 ### Option B — `install.sh` (Claude Code, Codex, Gemini CLI / Antigravity)
 
@@ -284,7 +284,8 @@ kessie-skills/
 ├── LICENSE                         # MIT License
 ├── README.md                       # Project documentation
 ├── install.sh                      # Multi-harness deployment script
-├── skills.json                     # Tells Antigravity to load skills from the repo root
+├── plugin.json                     # Antigravity manifest: the skills agy loads
+├── skills.json                     # Same list for older Antigravity builds
 ├── uninstall.sh                    # Clean uninstallation script
 ├── add-preset/
 │   └── SKILL.md                    # Add a preset to setup-project's catalog
