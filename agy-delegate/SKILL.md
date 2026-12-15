@@ -25,6 +25,7 @@ Read the first call's result like this:
 |---|---|---|
 | `command not found`, exit 127, "is not recognized" (Windows) | agy isn't installed | Stop delegating. Give the user the install command below. Ask whether to wait or have Claude do the task itself. |
 | Error mentioning sign in / auth / login / credentials | agy isn't signed in | Stop delegating. Sign-in needs a browser (OAuth), so Claude can't do it. Ask the user to run `agy` once in a terminal, or set `ANTIGRAVITY_API_KEY`. |
+| `RESOURCE_EXHAUSTED`, code 429, "quota reached … Resets in <time>" | agy's quota is used up | Don't retry: the error says `retryable`, but the quota resets in hours or days. Stop delegating, tell the user the reset time from the message, and ask whether to wait or have Claude do the task itself. |
 | Exit 0 but empty stdout | Possibly the stdout bug in older agy builds | Check the report file — if agy wrote it, the task ran. Suggest updating agy. |
 | Timeout | Task too large | Split the task, or raise `--print-timeout`. |
 | JSON with `conversation_id` and `status` | Working normally | Continue. |
@@ -34,7 +35,14 @@ Install commands to give the user:
 - Windows PowerShell: `irm https://antigravity.google/cli/install.ps1 | iex`
 
 Remember the outcome for the rest of the session. If agy failed on install or sign-in, don't
-call it again until the user says it's fixed — it will only return the same error.
+call it again until the user says it's fixed — it will only return the same error. After a
+quota error, don't call it again before the reset time, and write that time next to the
+task's status in `PLAN.md` so a later session knows too.
+
+These signals can come from any call, not only the first. Quota in particular tends to run
+out mid-task or during a fix round, and agy may have left partial edits: verify what is
+there as for a failed task (section 5, step 4), then Claude finishes the task or reverts
+agy's changes. Don't hand a half-done task back to agy after the reset without that review.
 
 ## 2. Project setup (first time only; skip what already exists)
 
@@ -217,7 +225,7 @@ Write your report to .handoff/reports/task-NN.md using the report template in
 ## Tasks
 | # | Task | Implementer | Verified by | Status |
 |---|------|-------------|-------------|--------|
-| 01 | ... | agy | claude | pending / in progress / passed / needs fix / taken over by Claude |
+| 01 | ... | agy | claude | pending / in progress / passed / needs fix / waiting for agy quota (resets <time>) / taken over by Claude |
 
 ## Report template (for agy)
 ### What I did
