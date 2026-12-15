@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Sync Skills README](https://github.com/antialberteinstein/kessie-skills/actions/workflows/sync-skills-readme.yml/badge.svg)](https://github.com/antialberteinstein/kessie-skills/actions/workflows/sync-skills-readme.yml)
-<!-- SKILLS_COUNT_START -->![Skills Count](https://img.shields.io/badge/skills-9-blue.svg?style=flat-square)<!-- SKILLS_COUNT_END -->
+<!-- SKILLS_COUNT_START -->![Skills Count](https://img.shields.io/badge/skills-10-blue.svg?style=flat-square)<!-- SKILLS_COUNT_END -->
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](./LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](./CONTRIBUTING.md)
 
@@ -35,6 +35,7 @@
 | **[`proj`](./proj/SKILL.md)** | `/proj` | Project workflow for a solo developer working with an AI agent, for any project type and stack — kickoff, spec (the user decides), DESIGN.md, issue creation, building an issue → PR, verification, release, status and maintenance. Use when the user wants to start or adopt a project, describe or discuss a feature, choose a UI style, create issues or plan, work on an issue, verify or release, or asks about status or the next step — even without typing a command, especially when the project's CLAUDE.md points to proj. Arguments: the first word is the mode (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps); empty suggests the next step. |
 | **[`run-python`](./run-python/SKILL.md)** | `/run-python` | Fix Python/pip environment errors by activating conda environment. Use when python or pip commands fail with environment/module errors. Automatically sources ~/.zshrc if condaon is not found, then activates conda ai environment. |
 | **[`setup-project`](./setup-project/SKILL.md)** | `/setup-project` | Analyze the current project, then propose and install project-scoped plugins, skills, agents and MCP servers, plus extra suggestions found on the web (minimal first, then expanded by function) |
+| **[`simple-project`](./simple-project/SKILL.md)** | `/simple-project` | Build a tiny research or study prototype as simply as possible — Python with uv by default, few flat files with clear names, no src/, no config files, no tests unless asked, no OOP/SOLID/architecture rules. Only to try a fast idea and see whether it works. Manual only. |
 <!-- SKILLS_TABLE_END -->
 
 > *Note: This table and badge are automatically updated by GitHub Actions whenever a new skill directory with a `SKILL.md` is added or modified.*
@@ -236,6 +237,16 @@ Requires `agy` installed and signed in. The skill detects a missing install or s
 
 ---
 
+### Using `simple-project`
+
+Manual only (`disable-model-invocation: true`): type `/kessie-skills:simple-project <idea>` (or `/simple-project` with `install.sh`) for a tiny research or study prototype.
+
+- Python with `uv` by default (unless you ask for another language). Few flat files with clear names, no `src/`, no config files, no tests unless you ask, no OOP/SOLID/architecture rules. It overrides stricter global CLAUDE.md rules for that project only.
+- Adds one `simple-project:` line to the project's `CLAUDE.md` so later sessions keep the mode.
+- When the project grows (more than ~5 files, a file over ~300 lines, requests for tests/config/deployment), the agent asks whether to give up the rule. `/simple-project off` removes the line.
+
+---
+
 ### Personal skills: `disk-cleanup`, `run-python`
 
 > **These are my personal skills (antialberteinstein)**, written for my own machine and environment. They live in this repo so they stay in sync, not because they are meant for general use. If you install this plugin, read them carefully before using them, or skip them.
@@ -299,6 +310,9 @@ kessie-skills/
 │   └── SKILL.md                    # Issue resolution workflow
 ├── pr-review/
 │   └── SKILL.md                    # PR review and testing workflow
+├── simple-project/
+│   ├── SKILL.md                    # Tiny research prototypes: no tests, config or structure rules
+│   └── agents/openai.yaml          # Codex metadata (manual only)
 ├── run-python/                     # (personal) Activate conda env on python/pip errors
 │   ├── SKILL.md
 │   └── scripts/activate-conda.sh

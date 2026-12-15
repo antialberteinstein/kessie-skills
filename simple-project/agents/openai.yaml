@@ -1,0 +1,6 @@
+interface:
+  display_name: "Simple Project"
+  short_description: "Build a tiny research prototype with no tests, config or structure rules"
+  default_prompt: "Use $simple-project to build a quick prototype of this idea."
+policy:
+  allow_implicit_invocation: false
