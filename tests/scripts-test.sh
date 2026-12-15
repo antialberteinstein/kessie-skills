@@ -108,6 +108,8 @@ check "references/antigravity.md exists"              [ -f "$ROOT/proj/reference
 check "proj gives agy the absolute path (slash command has no path)" \
   grep -qF '~/.gemini/config/plugins/kessie-skills/proj/references/antigravity.md' "$ROOT/proj/SKILL.md"
 check "antigravity.md says to run scripts outside the sandbox" grep -qi 'sandbox' "$ROOT/proj/references/antigravity.md"
+check "agy-delegate stops on agy's quota error"         grep -qF 'RESOURCE_EXHAUSTED' "$ROOT/agy-delegate/SKILL.md"
+check "agy-delegate records the quota reset in PLAN.md" grep -qF 'waiting for agy quota' "$ROOT/agy-delegate/SKILL.md"
 check "every skill sits exactly one level below the repo root" \
   bash -c "! find \"$ROOT\" -mindepth 3 -name SKILL.md -not -path '*/.git/*' | grep -q ."
 
