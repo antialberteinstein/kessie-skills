@@ -1,6 +1,6 @@
 {
   "name": "kessie-skills",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "Kessie's personal skills: issue-resolve, pr-review, setup-project, add-preset, harness-check, agy-delegate, simple-project, /kessie-skills:proj — a project workflow the agent invokes on request (kickoff, spec, design, issue, plan, build, ship, status, report, triage, deps) for any project type and stack — plus two personal skills, disk-cleanup and run-python.",
   "author": { "name": "antialberteinstein" },
   "license": "MIT",
